@@ -143,8 +143,9 @@ Pull requests into `main` from this repository get a preview.
 `.github/workflows/firebase-hosting-pull-request.yml` builds the pull request
 the same way, deploys it to the preview channel `pr<number>`, and posts the
 channel URL on the pull request. A channel expires 30 days after its last
-deploy. The backend's `CORS_ORIGIN_REGEX` on Cloud Run allows the preview
-channel origins.
+deploy. A pull request whose base is changed to `main` gets its first preview
+on its next push, or when it is closed and reopened. The backend's
+`CORS_ORIGIN_REGEX` on Cloud Run allows the preview channel origins.
 
 Both workflows read GitHub repository variables (Settings → Secrets and
 variables → Actions → Variables) and pass them to the build as the `.env`
