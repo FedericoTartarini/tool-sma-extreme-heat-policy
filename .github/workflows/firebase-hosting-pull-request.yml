@@ -93,5 +93,5 @@ jobs:
           bodies=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json comments --jq '.comments[].body')
           if ! grep -qF "$PREVIEW_URL" <<<"$bodies"; then
             gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
-              --body "Preview: $PREVIEW_URL (expires 30 days after the last push)"
+              --body "Preview: $PREVIEW_URL (expires 30 days after the last deploy)"
           fi
