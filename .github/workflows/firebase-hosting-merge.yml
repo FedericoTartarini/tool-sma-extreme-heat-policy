@@ -46,8 +46,15 @@ jobs:
         working-directory: frontend
         env:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
-          VITE_MAPBOX_ACCESS_TOKEN: ${{ vars.VITE_MAPBOX_ACCESS_TOKEN }}
-        run: pnpm run ci
+          VITE_MAPBOX_ACCESS_TOKEN: ${{ vars.VITE_MAPBOX_ACCESS_TOKEN_PRODUCTION }}
+        # An unset repository variable is an empty string, and the build still
+        # passes, so check before building.
+        run: |
+          if [ -z "$VITE_API_BASE_URL" ] || [ -z "$VITE_MAPBOX_ACCESS_TOKEN" ]; then
+            echo "::error::Repository variable VITE_API_BASE_URL or VITE_MAPBOX_ACCESS_TOKEN_PRODUCTION is empty."
+            exit 1
+          fi
+          pnpm run ci
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v3.0.0
