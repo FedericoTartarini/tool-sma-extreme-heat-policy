@@ -8,9 +8,7 @@ on:
     branches:
       - main
 
-permissions:
-  contents: read
-  id-token: write
+permissions: {}
 
 concurrency:
   group: firebase-hosting-live
@@ -19,6 +17,9 @@ concurrency:
 jobs:
   build_and_deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # to authenticate to Google Cloud with Workload Identity Federation
     steps:
       - name: Check out repository
         uses: actions/checkout@v6.0.3

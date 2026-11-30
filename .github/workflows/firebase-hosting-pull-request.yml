@@ -8,10 +8,7 @@ on:
     branches:
       - main
 
-permissions:
-  contents: read
-  id-token: write
-  pull-requests: write
+permissions: {}
 
 concurrency:
   group: firebase-hosting-preview-${{ github.event.pull_request.number }}
@@ -22,6 +19,10 @@ jobs:
     # Fork pull requests get no OIDC token, so they cannot authenticate.
     if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # to authenticate to Google Cloud with Workload Identity Federation
+      pull-requests: write # to post the preview URL on the pull request
     steps:
       - name: Check out repository
         uses: actions/checkout@v6.0.3
