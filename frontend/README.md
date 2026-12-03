@@ -142,11 +142,27 @@ Production deploys to Firebase Hosting (project `sma-extreme-heat-policy`).
 directory and deploys `dist` on every push to `main`. The root `firebase.json`
 holds the publish directory, SPA fallback and cache headers.
 
-The workflow reads two GitHub repository variables (Settings → Secrets and
-variables → Actions → Variables). Both are required:
+Pull requests into `main` from this repository get a preview.
+`.github/workflows/firebase-hosting-pull-request.yml` builds the pull request
+the same way, deploys it to the preview channel `pr<number>`, and posts the
+channel URL on the pull request. A channel expires 30 days after its last
+deploy. A pull request whose base is changed to `main` gets its first preview
+on its next push, or when it is closed and reopened. The backend's
+`CORS_ORIGIN_REGEX` on Cloud Run allows the preview channel origins.
 
-- `VITE_API_BASE_URL`: the production backend URL.
-- `VITE_MAPBOX_ACCESS_TOKEN`: the production Mapbox public token.
+Both workflows read GitHub repository variables (Settings → Secrets and
+variables → Actions → Variables) and pass them to the build as the `.env`
+names. All three are required:
+
+- `VITE_API_BASE_URL`: the production backend URL, used by both workflows.
+- `VITE_MAPBOX_ACCESS_TOKEN_PRODUCTION`: the Mapbox token "SMA frontend prod",
+  used by the merge workflow. Its URL restrictions allow only the production
+  URLs.
+- `VITE_MAPBOX_ACCESS_TOKEN_PREVIEW`: the Mapbox token "SMA frontend deploy
+  preview", used by the pull request workflow. Its URL restrictions allow
+  `https://web.app`: Mapbox also allows subdomains of an allowed URL and has no
+  wildcards, so it cannot allow only this site's preview channels.
+  `https://netlify.app` stays allowed until Netlify is shut down.
 
 ### Netlify (until DNS cutover)
 
