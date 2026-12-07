@@ -52,7 +52,7 @@ VITE_API_BASE_URL=http://localhost:8000
 
 Notes:
 
-- `VITE_MAPBOX_ACCESS_TOKEN` is required for Home location `suggest + retrieve`.
+- `VITE_MAPBOX_ACCESS_TOKEN` is required for Home location `suggest + retrieve` and current-location reverse lookup.
 - `VITE_API_BASE_URL` is required for backend forecast and current-risk data.
 - `.env.local` is ignored by git via `*.local`.
 
@@ -84,13 +84,16 @@ Import rules:
 - Uses the official `zustand` npm package.
 - Server state uses React Query (`@tanstack/react-query`).
 - Location search uses Mapbox Search Box `suggest` with neighborhood, locality, place, and city types (`neighborhood,locality,place,city`); selecting a suggestion triggers Mapbox `retrieve` in frontend to resolve coordinates. City-state and special-place results without a country context fall back to their place/name so results such as Singapore remain selectable.
+- Current-location detection runs only when the user clicks **Use my location**. It uses browser geolocation followed by a Mapbox reverse lookup; it never requests device location on page load and has no IP-based fallback. A detected suburb or town carries its own Mapbox identity, matching search and saved locations, while risk uses the device coordinates. If no supported place can be identified, the error directs the user to search manually; postcode, district and state-only results are not selected.
+- Search retrieval and current-location detection share one pending-request controller. Editing or clearing the location field, choosing a searched or saved place, or starting a new detection cancels older work. Cancelled results and errors cannot replace the user's latest choice.
+- The geolocation phase has a 15-second watchdog, including time spent on the permission prompt. The reverse lookup has a separate 15-second limit. Either timeout restores the location button and displays an error; cancellation and completion clear the corresponding timer.
 - Location labels shown in the input, dropdown, URL, and local persistence use readable `Name, Region, Country` text, for example `Auburn, New South Wales, Australia`.
 - The visible location dropdown is capped to the first 3 unique Mapbox suggestions after dedupe by name, region, and country.
 - Prefilled location labels restored from shared URL (`loc`) or local persistence automatically attempt `suggest + retrieve` once using exact normalized canonical label matching; old or non-canonical labels show Mapbox candidates for manual selection when suggestions are available.
 - Risk API request sends `sport + latitude + longitude + profile` (no Mapbox identifiers).
 - Risk API response returns a non-empty `forecast[]` plus a nested `request` block containing `sport`, `profile`, and `location`; backend defines `forecast[0]` as the earliest complete forecast point, each forecast row includes both `time_utc` and `time_local`, and frontend derives the current risk from `forecast[0]` while grouping chart days from `time_local`.
 - Risk is fetched automatically when:
-  - a location suggestion is selected (manual or auto-resolved) and coordinates are resolved, and
+  - a location is selected (searched, restored, detected or saved) and coordinates are resolved, and
   - the sport changes.
 - Location and risk calculation failures are shown as bottom error toasts.
 - Risk API failures keep the last valid result and do not silently fall back to fixtures.
@@ -132,12 +135,42 @@ Import rules:
 - `pnpm build`
 - `pnpm ci` (lint, test, and build for deployment checks)
 
-## Netlify deployment
+## Deployment
 
-Frontend production and pull-request previews deploy through Netlify.
+Production deploys to Firebase Hosting (project `sma-extreme-heat-policy`).
+`.github/workflows/firebase-hosting-merge.yml` runs `pnpm run ci` in this
+directory and deploys `dist` on every push to `main`. The root `firebase.json`
+holds the publish directory, SPA fallback and cache headers.
 
-`frontend/netlify.toml` is the source of truth for the build command, publish
-directory, and SPA fallback.
+Pull requests into `main` from this repository get a preview.
+`.github/workflows/firebase-hosting-pull-request.yml` builds the pull request
+the same way, deploys it to the preview channel `pr<number>`, and posts the
+channel URL on the pull request. A channel expires 30 days after its last
+deploy. A pull request whose base is changed to `main` gets its first preview
+on its next push, or when it is closed and reopened. The backend's
+`CORS_ORIGIN_REGEX` on Cloud Run allows the preview channel origins.
+
+Both workflows read GitHub repository variables (Settings → Secrets and
+variables → Actions → Variables) and pass them to the build as the `.env`
+names. All three are required:
+
+- `VITE_API_BASE_URL`: the production backend URL, used by both workflows.
+- `VITE_MAPBOX_ACCESS_TOKEN_PRODUCTION`: the Mapbox token "SMA frontend prod",
+  used by the merge workflow. Its URL restrictions allow only the production
+  URLs.
+- `VITE_MAPBOX_ACCESS_TOKEN_PREVIEW`: the Mapbox token "SMA frontend deploy
+  preview", used by the pull request workflow. Its URL restrictions allow
+  `https://web.app`: Mapbox also allows subdomains of an allowed URL and has no
+  wildcards, so it cannot allow only this site's preview channels.
+  `https://netlify.app` stays allowed until Netlify is shut down.
+
+### Netlify (until DNS cutover)
+
+Until DNS for `sports-heat-tool.sydney.edu.au` points to Firebase, Netlify
+still serves production and pull-request previews.
+
+`frontend/netlify.toml` is the source of truth for the Netlify build command,
+publish directory, and SPA fallback.
 
 Netlify project settings:
 
@@ -147,8 +180,7 @@ Netlify project settings:
   - `VITE_API_BASE_URL`
   - `VITE_MAPBOX_ACCESS_TOKEN`
 
-Set both variables in Netlify with the Builds scope. GitHub Actions runs
-frontend quality checks but does not deploy the frontend.
+Set both variables in Netlify with the Builds scope.
 
 ## Frontend Conventions Compliance
 
