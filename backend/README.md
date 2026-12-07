@@ -40,8 +40,8 @@ uv sync
 
 Copy `backend/.env.example` to `backend/.env` using the command `cp .env.example .env`.
 Set `CORS_ORIGINS` to the production frontend origin. If you need to allow
-Netlify preview or branch deploy URLs, set `CORS_ORIGIN_REGEX` to a strict regex
-such as `^https://([a-z0-9-]+--)?sports-heat-tool\.netlify\.app$`.
+Firebase Hosting preview channel URLs, set `CORS_ORIGIN_REGEX` to a strict regex
+such as `^https://sma-extreme-heat-policy--[a-z0-9-]+-[a-z0-9]{8}\.web\.app$`.
 `HTTP_TIMEOUT_SECONDS` controls the per-attempt Open-Meteo request timeout and
 defaults to `3` seconds.
 
