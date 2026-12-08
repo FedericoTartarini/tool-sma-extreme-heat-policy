@@ -32,6 +32,7 @@ export function DashboardMainPanel({ onAddError }: DashboardMainPanelProps) {
     locationSearchInput,
     locationSuggestions,
     isSuggestLoading,
+    areSuggestionsCurrent,
     isResolvingLocation,
     isShowingCommittedDraftLocation,
     canAddMoreCards,
@@ -45,6 +46,7 @@ export function DashboardMainPanel({ onAddError }: DashboardMainPanelProps) {
     onDraftEndMinutesChange,
     onLocationSearchInputChange,
     onLocationOptionSubmit,
+    onLocationSearchSubmit,
     onAddCardClick,
   } = useDashboardLocationAdd();
   const isAddFormDisabled = !canAddMoreCards || isResolvingLocation;
@@ -92,8 +94,10 @@ export function DashboardMainPanel({ onAddError }: DashboardMainPanelProps) {
             isLoading={isSuggestLoading || isResolvingLocation}
             disabled={isAddFormDisabled}
             isCommitted={isShowingCommittedDraftLocation}
+            areSuggestionsCurrent={areSuggestionsCurrent}
             onChange={onLocationSearchInputChange}
             onOptionSubmit={onLocationOptionSubmit}
+            onSearchSubmit={onLocationSearchSubmit}
           />
 
           {addErrorReason ? (

@@ -25,6 +25,7 @@ function setAddForm(overrides: Record<string, unknown> = {}) {
     locationSearchInput: "",
     locationSuggestions: [],
     isSuggestLoading: false,
+    areSuggestionsCurrent: false,
     isResolvingLocation: false,
     isShowingCommittedDraftLocation: false,
     canAddMoreCards: true,
@@ -38,6 +39,7 @@ function setAddForm(overrides: Record<string, unknown> = {}) {
     onDraftEndMinutesChange: vi.fn(),
     onLocationSearchInputChange: vi.fn(),
     onLocationOptionSubmit: vi.fn(),
+    onLocationSearchSubmit: vi.fn(),
     onAddCardClick: vi.fn(),
     ...overrides,
   };

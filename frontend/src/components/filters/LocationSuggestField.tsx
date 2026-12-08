@@ -25,7 +25,7 @@ export interface LocationSuggestFieldProps {
   /** When true, the input shows a committed location label. */
   isCommitted?: boolean;
   /** True when the listed suggestions were fetched for the text now in the input. */
-  areSuggestionsCurrent?: boolean;
+  areSuggestionsCurrent: boolean;
   /** Open when suggestions become available (Home suggest flow). */
   autoOpenWhenSuggestionsReady?: boolean;
   labelWidth?: number;
@@ -35,7 +35,7 @@ export interface LocationSuggestFieldProps {
   onChange: (value: string) => void;
   onOptionSubmit: (suggestionId: string) => void;
   /** Enter with no highlighted option: pick the top match for the typed text. */
-  onSearchSubmit?: () => void;
+  onSearchSubmit: () => void;
 }
 
 /**
@@ -47,7 +47,7 @@ export function LocationSuggestField({
   isLoading = false,
   disabled = false,
   isCommitted = false,
-  areSuggestionsCurrent = false,
+  areSuggestionsCurrent,
   autoOpenWhenSuggestionsReady = false,
   labelWidth = FILTER_FIELD_LABEL_WIDTH,
   locationFieldActions,
@@ -192,7 +192,7 @@ export function LocationSuggestField({
 
     // Nothing highlighted yet: pick the top match for the typed text,
     // waiting for suggestions if needed.
-    if (!isCommitted && onSearchSubmit) {
+    if (!isCommitted) {
       event.preventDefault();
       onSearchSubmit();
     }

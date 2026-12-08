@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { retrieveLocationCoordinates } from "@/api/mapboxRetrieve";
+import { suggestLocations } from "@/api/mapboxSuggest";
 import type { LocationSuggestion } from "@/domain/location";
 import { SportType } from "@/domain/sport";
 import {
@@ -10,6 +12,11 @@ import {
   useDashboardLocationAdd,
 } from "@/hooks/useDashboardLocationAdd";
 import { useDashboardStore } from "@/store/dashboardStore";
+
+vi.mock("@/api/mapboxRetrieve", () => ({
+  retrieveLocationCoordinates: vi.fn(),
+}));
+vi.mock("@/api/mapboxSuggest", () => ({ suggestLocations: vi.fn() }));
 
 const SYDNEY_LOCATION: LocationSuggestion = {
   id: "suggestion-sydney",
@@ -42,6 +49,26 @@ function fillDraft() {
     addForm.onDraftStartMinutesChange(1080);
     addForm.onDraftEndMinutesChange(1200);
   });
+}
+
+/** A suggestion as Mapbox suggest returns it: no coordinates yet. */
+const SYDNEY_SUGGESTION: LocationSuggestion = {
+  id: SYDNEY_LOCATION.id,
+  displayLabel: SYDNEY_LOCATION.displayLabel,
+  name: SYDNEY_LOCATION.name,
+  regionName: SYDNEY_LOCATION.regionName,
+  countryName: SYDNEY_LOCATION.countryName,
+  mapboxId: SYDNEY_LOCATION.mapboxId,
+  sessionToken: "session",
+};
+
+/** Lets pending suggest and retrieve promises settle and React re-render. */
+async function flush() {
+  for (let step = 0; step < 5; step += 1) {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+  }
 }
 
 function clickAdd(): DashboardLocationAddErrorReason | null {
@@ -80,11 +107,63 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.resetAllMocks();
   act(() => root.unmount());
   host.remove();
   window.localStorage.clear();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+});
+
+describe("dashboard location search submit", () => {
+  it("picks the top suggestion on Enter without waiting for the typing pause", async () => {
+    vi.mocked(suggestLocations).mockResolvedValue([SYDNEY_SUGGESTION]);
+    vi.mocked(retrieveLocationCoordinates).mockResolvedValue({
+      latitude: SYDNEY_LOCATION.latitude!,
+      longitude: SYDNEY_LOCATION.longitude!,
+    });
+
+    act(() => addForm.onLocationSearchInputChange("Sydney"));
+    act(() => addForm.onLocationSearchSubmit());
+    await flush();
+
+    expect(suggestLocations).toHaveBeenCalledWith(
+      expect.objectContaining({ query: "Sydney" }),
+    );
+    expect(useDashboardStore.getState().draftLocation).toEqual({
+      ...SYDNEY_SUGGESTION,
+      latitude: SYDNEY_LOCATION.latitude,
+      longitude: SYDNEY_LOCATION.longitude,
+    });
+  });
+
+  it("drops an Enter when the text changes before its suggestions arrive", async () => {
+    let finishSuggest: (suggestions: LocationSuggestion[]) => void = () =>
+      undefined;
+    vi.mocked(suggestLocations).mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishSuggest = resolve;
+      }),
+    );
+    vi.mocked(suggestLocations).mockResolvedValue([SYDNEY_SUGGESTION]);
+
+    act(() => addForm.onLocationSearchInputChange("Syd"));
+    act(() => addForm.onLocationSearchSubmit());
+    await flush();
+    act(() => addForm.onLocationSearchInputChange("Sydn"));
+    await act(async () => finishSuggest([SYDNEY_SUGGESTION]));
+    // Outlast the typing pause, so suggestions for the new text arrive too.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 900));
+    });
+    await flush();
+
+    expect(suggestLocations).toHaveBeenCalledWith(
+      expect.objectContaining({ query: "Sydn" }),
+    );
+    expect(retrieveLocationCoordinates).not.toHaveBeenCalled();
+    expect(useDashboardStore.getState().draftLocation).toBeNull();
+  });
 });
 
 describe("dashboard location add", () => {

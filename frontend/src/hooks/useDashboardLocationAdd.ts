@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useDebouncedValue } from "@mantine/hooks";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { suggestLocations } from "@/api/mapboxSuggest";
 import {
   canAddDashboardCard,
@@ -35,6 +35,8 @@ interface UseDashboardLocationAddResult {
   locationSearchInput: string;
   locationSuggestions: LocationSuggestion[];
   isSuggestLoading: boolean;
+  /** True when the listed suggestions were fetched for the text now in the input. */
+  areSuggestionsCurrent: boolean;
   isResolvingLocation: boolean;
   isShowingCommittedDraftLocation: boolean;
   canAddMoreCards: boolean;
@@ -48,6 +50,12 @@ interface UseDashboardLocationAddResult {
   onDraftEndMinutesChange: (minutes: number | null) => void;
   onLocationSearchInputChange: (value: string) => void;
   onLocationOptionSubmit: (suggestionId: string) => void;
+  /**
+   * Picks the top-ranked suggestion for the typed text (Enter without a
+   * highlighted option). Skips the debounce and waits for suggestions when
+   * none are ready.
+   */
+  onLocationSearchSubmit: () => void;
   onAddCardClick: () => DashboardLocationAddErrorReason | null;
 }
 
@@ -88,6 +96,11 @@ export function useDashboardLocationAdd(): UseDashboardLocationAddResult {
     null,
   );
   const [draftEndMinutes, setDraftEndMinutes] = useState<number | null>(null);
+  const [lastSubmittedQuery, setLastSubmittedQuery] = useState<string | null>(
+    null,
+  );
+  // Search text the user pressed Enter on before its suggestions were ready.
+  const pendingSearchSubmitRef = useRef<string | null>(null);
   const retrieveController = useMemo(
     () => createLatestAbortableRequestController(),
     [],
@@ -100,7 +113,9 @@ export function useDashboardLocationAdd(): UseDashboardLocationAddResult {
     query,
     LOCATION_SUGGEST_DEBOUNCE_MS,
   );
-  const debouncedQueryValue = debouncedQuery.trim();
+  // Pressing Enter should not wait out the typing debounce.
+  const debouncedQueryValue =
+    lastSubmittedQuery === query ? query : debouncedQuery.trim();
   const hasDebounced = debouncedQueryValue === query;
   const canAddMoreCards = canAddDashboardCard(cards);
   const isShowingCommittedDraftLocation =
@@ -239,6 +254,36 @@ export function useDashboardLocationAdd(): UseDashboardLocationAddResult {
     void resolveDraftLocation(selectedSuggestion);
   };
 
+  const onLocationSearchSubmit = () => {
+    if (query.length > 0) {
+      setLastSubmittedQuery(query);
+      pendingSearchSubmitRef.current = query;
+    }
+  };
+
+  const areSuggestionsCurrent =
+    shouldSuggest && suggestQuery.isSuccess && !suggestQuery.isFetching;
+
+  // Commits the top-ranked suggestion once suggestions for the submitted text
+  // arrive. The submit is cleared either way, so a failed or empty search
+  // never commits later on its own.
+  useEffect(() => {
+    if (pendingSearchSubmitRef.current === null) {
+      return;
+    }
+
+    if (shouldSuggest && !areSuggestionsCurrent && !suggestQuery.isError) {
+      return;
+    }
+
+    pendingSearchSubmitRef.current = null;
+    const topSuggestion = areSuggestionsCurrent ? dedupedSuggestions[0] : null;
+
+    if (topSuggestion) {
+      void resolveDraftLocation(topSuggestion);
+    }
+  });
+
   const onAddCardClick = (): DashboardLocationAddErrorReason | null => {
     if (!canAddMoreCards) {
       return "max_reached";
@@ -267,6 +312,7 @@ export function useDashboardLocationAdd(): UseDashboardLocationAddResult {
     locationSearchInput,
     locationSuggestions: visibleSuggestions,
     isSuggestLoading: shouldSuggest && suggestQuery.isFetching,
+    areSuggestionsCurrent,
     isResolvingLocation,
     isShowingCommittedDraftLocation,
     canAddMoreCards,
@@ -280,6 +326,7 @@ export function useDashboardLocationAdd(): UseDashboardLocationAddResult {
     onDraftEndMinutesChange: setDraftEndMinutes,
     onLocationSearchInputChange,
     onLocationOptionSubmit,
+    onLocationSearchSubmit,
     onAddCardClick,
   };
 }
