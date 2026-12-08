@@ -169,9 +169,13 @@ async function pickResolvedLocation(location: LocationSuggestion) {
   await settle();
 }
 
-async function pickFromSearch(text: string, location: LocationSuggestion) {
+async function typeLocation(text: string) {
   act(() => suggest!.onLocationSearchInputChange(text));
   await settle();
+}
+
+async function pickFromSearch(text: string, location: LocationSuggestion) {
+  await typeLocation(text);
   act(() => suggest!.onLocationOptionSubmit(location.id));
   await settle();
 }
@@ -260,9 +264,15 @@ describe("what Home remembers", () => {
     await open(SHARED_LINK);
     await goToDashboard();
     await clickCard(SportType.Running, darwin);
+    const shownAfterCard = shown();
     const savedAfterCard = saved();
     await back();
     await back();
+
+    expect(shownAfterCard).toEqual({
+      sport: SportType.Running,
+      loc: darwin.displayLabel,
+    });
 
     expect(shown()).toEqual({
       sport: SportType.Basketball,
@@ -366,6 +376,20 @@ describe("what Home remembers", () => {
       sport: SportType.Running,
       loc: perth.displayLabel,
     });
+  });
+
+  it("does not carry a waiting sport pick over to a card's selection", async () => {
+    await open(SHARED_LINK);
+    await typeLocation("Dar");
+    await pickSport(SportType.Cycling);
+    await goToDashboard();
+    await clickCard(SportType.Running, darwin);
+
+    expect(shown()).toEqual({
+      sport: SportType.Running,
+      loc: darwin.displayLabel,
+    });
+    expect(saved()).toBeNull();
   });
 
   it("saves nothing when the sport that is already selected is picked again", async () => {

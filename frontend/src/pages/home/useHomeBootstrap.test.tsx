@@ -75,4 +75,14 @@ describe("useHomeBootstrap", () => {
       locationSearchInput: PERTH,
     });
   });
+
+  it("takes the filters of a new URL once Home has been open", () => {
+    openHome({ sport: SportType.Basketball, loc: PERTH });
+    openHome({ sport: SportType.Running, loc: DARWIN });
+
+    expect(useHomeStore.getState()).toMatchObject({
+      sport: SportType.Running,
+      locationSearchInput: DARWIN,
+    });
+  });
 });
