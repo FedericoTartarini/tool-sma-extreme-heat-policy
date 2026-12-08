@@ -197,13 +197,13 @@ def test_forecast_heat_risk_accepts_finite_model_scores(score: float) -> None:
     assert heat_risk.risk_level_interpolated == score
 
 
-def test_options_home_risk_allows_netlify_preview_origin_via_regex(monkeypatch) -> None:
-    """CORS regex settings should allow Netlify preview deploy origins."""
+def test_options_home_risk_allows_firebase_preview_origin_via_regex(monkeypatch) -> None:
+    """CORS regex settings should allow Firebase Hosting preview channel origins."""
 
     monkeypatch.setenv("CORS_ORIGINS", '["https://sports-heat-tool.sydney.edu.au"]')
     monkeypatch.setenv(
         "CORS_ORIGIN_REGEX",
-        r"^https://([a-z0-9-]+--)?sports-heat-tool\.netlify\.app$",
+        r"^https://sma-extreme-heat-policy--[a-z0-9-]+-[a-z0-9]{8}\.web\.app$",
     )
     get_settings.cache_clear()
 
@@ -214,7 +214,7 @@ def test_options_home_risk_allows_netlify_preview_origin_via_regex(monkeypatch) 
             response = client.options(
                 "/home/risk",
                 headers={
-                    "Origin": "https://deploy-preview-30--sports-heat-tool.netlify.app",
+                    "Origin": "https://sma-extreme-heat-policy--pr133-f0xuo2sw.web.app",
                     "Access-Control-Request-Method": "POST",
                     "Access-Control-Request-Headers": "content-type",
                 },
@@ -225,8 +225,45 @@ def test_options_home_risk_allows_netlify_preview_origin_via_regex(monkeypatch) 
     assert response.status_code == 200
     assert (
         response.headers["access-control-allow-origin"]
-        == "https://deploy-preview-30--sports-heat-tool.netlify.app"
+        == "https://sma-extreme-heat-policy--pr133-f0xuo2sw.web.app"
     )
+
+
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "https://evil--pr133-f0xuo2sw.web.app",
+        "https://sma-extreme-heat-policy--pr133-f0xuo2sw.web.app.evil.com",
+        "http://sma-extreme-heat-policy--pr133-f0xuo2sw.web.app",
+    ],
+)
+def test_options_home_risk_rejects_lookalike_origin_via_regex(monkeypatch, origin: str) -> None:
+    """CORS regex settings should reject origins outside the Firebase preview pattern."""
+
+    monkeypatch.setenv("CORS_ORIGINS", '["https://sports-heat-tool.sydney.edu.au"]')
+    monkeypatch.setenv(
+        "CORS_ORIGIN_REGEX",
+        r"^https://sma-extreme-heat-policy--[a-z0-9-]+-[a-z0-9]{8}\.web\.app$",
+    )
+    get_settings.cache_clear()
+
+    app = create_app()
+
+    try:
+        with TestClient(app) as client:
+            response = client.options(
+                "/home/risk",
+                headers={
+                    "Origin": origin,
+                    "Access-Control-Request-Method": "POST",
+                    "Access-Control-Request-Headers": "content-type",
+                },
+            )
+    finally:
+        get_settings.cache_clear()
+
+    assert response.status_code == 400
+    assert "access-control-allow-origin" not in response.headers
 
 
 def test_post_home_risk_missing_latitude_returns_422() -> None:
