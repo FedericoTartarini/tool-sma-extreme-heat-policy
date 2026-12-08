@@ -21,8 +21,9 @@ Based on:
 - Node.js 24 LTS
 - pnpm 11.5.2 via Corepack
 
-`package.json` and `netlify.toml` are the source of truth for the frontend
-Node.js and pnpm versions.
+The frontend Node.js and pnpm versions are set in `package.json` and pinned in
+`.github/workflows/ci.yml`, `firebase-hosting-merge.yml` and
+`firebase-hosting-pull-request.yml`. Change them together.
 
 ## Setup
 
@@ -162,25 +163,6 @@ names. All three are required:
   preview", used by the pull request workflow. Its URL restrictions allow
   `https://web.app`: Mapbox also allows subdomains of an allowed URL and has no
   wildcards, so it cannot allow only this site's preview channels.
-  `https://netlify.app` stays allowed until Netlify is shut down.
-
-### Netlify (until DNS cutover)
-
-Until DNS for `sports-heat-tool.sydney.edu.au` points to Firebase, Netlify
-still serves production and pull-request previews.
-
-`frontend/netlify.toml` is the source of truth for the Netlify build command,
-publish directory, and SPA fallback.
-
-Netlify project settings:
-
-- Base directory: `frontend`.
-- Package directory: `frontend` if Netlify requires it.
-- Environment variables for production and deploy-preview contexts:
-  - `VITE_API_BASE_URL`
-  - `VITE_MAPBOX_ACCESS_TOKEN`
-
-Set both variables in Netlify with the Builds scope.
 
 ## Frontend Conventions Compliance
 
