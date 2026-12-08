@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { LocationSuggestion } from "@/domain/location";
+import { isStartingNewLocationSearch } from "@/domain/locationSearch";
 import {
   DEFAULT_HEAT_RISK_PROFILE,
   type HeatRiskProfile,
@@ -9,8 +10,8 @@ import {
   createLatestAbortableRequestController,
   type LatestAbortableRequestController,
 } from "@/lib/latestAbortableRequest";
+import { savePersistedHomeFilters } from "@/pages/home/browserState";
 
-export type HomeChannel = "shared" | "direct";
 export type LocationPrefillSource = "url" | "persisted" | "default" | "none";
 export type PrefilledLocationResolveState =
   | "idle"
@@ -20,7 +21,6 @@ export type PrefilledLocationResolveState =
   | "not_matched";
 
 export interface HomeStoreBootstrapPayload {
-  channel: HomeChannel;
   profile: HeatRiskProfile;
   sport: SportType;
   locationSearchInput: string;
@@ -30,7 +30,6 @@ export interface HomeStoreBootstrapPayload {
 
 interface HomeStoreState {
   isBootstrapped: boolean;
-  channel: HomeChannel;
   profile: HeatRiskProfile;
   sport: SportType;
   locationSearchInput: string;
@@ -44,12 +43,21 @@ interface HomeStoreState {
    * Any newer location action (edit, pick, detection, bootstrap) clears it.
    */
   pendingLocationSearchSubmit: string | null;
+  /** A sport picked while no location is selected: saved once the prefilled location resolves. */
+  hasUnsavedSportPick: boolean;
 
   bootstrap: (payload: HomeStoreBootstrapPayload) => void;
   setProfile: (profile: HeatRiskProfile) => void;
+  /** The user picks a sport on Home: remembered for the next visit. */
   setSport: (sport: SportType) => void;
   setLocationSearchInput: (value: string) => void;
+  /** The user picks a location on Home: remembered for the next visit. */
   selectLocation: (suggestion: LocationSuggestion) => void;
+  /**
+   * Applies the location resolved from a URL, saved or default label. It is
+   * not a pick; it only saves a sport the user picked while it was resolving.
+   */
+  applyPrefilledLocation: (suggestion: LocationSuggestion) => void;
   startPrefilledLocationResolve: () => void;
   finishPrefilledLocationResolve: () => void;
   markPrefilledLocationNotFound: () => void;
@@ -69,12 +77,27 @@ function createSessionToken(): string {
   return `session-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
+// Home remembers only what the user picks on Home, so this runs only after a
+// pick: never for a selection that bootstrap or a prefilled resolve loaded.
+function rememberSelection({
+  profile,
+  sport,
+  selectedLocation,
+}: HomeStoreState): void {
+  if (selectedLocation) {
+    savePersistedHomeFilters({
+      profile,
+      sport,
+      loc: selectedLocation.displayLabel,
+    });
+  }
+}
+
 /**
  * Central Home store for filters and applied selection.
  */
 export const useHomeStore = create<HomeStoreState>((set, get) => ({
   isBootstrapped: false,
-  channel: "direct",
   profile: DEFAULT_HEAT_RISK_PROFILE,
   sport: DEFAULT_SPORT_TYPE,
   locationSearchInput: "",
@@ -84,9 +107,9 @@ export const useHomeStore = create<HomeStoreState>((set, get) => ({
   locationSessionToken: createSessionToken(),
   locationRequestController: createLatestAbortableRequestController(),
   pendingLocationSearchSubmit: null,
+  hasUnsavedSportPick: false,
 
   bootstrap: ({
-    channel,
     profile,
     sport,
     locationSearchInput,
@@ -96,7 +119,6 @@ export const useHomeStore = create<HomeStoreState>((set, get) => ({
     get().locationRequestController.cancel();
     set({
       isBootstrapped: true,
-      channel,
       profile,
       sport,
       locationSearchInput,
@@ -105,20 +127,30 @@ export const useHomeStore = create<HomeStoreState>((set, get) => ({
       prefilledLocationResolveState,
       locationSessionToken: createSessionToken(),
       pendingLocationSearchSubmit: null,
+      hasUnsavedSportPick: false,
     });
   },
   setProfile: (profile) => set({ profile }),
-  setSport: (sport) => set({ sport }),
+  setSport: (sport) => {
+    // Re-clicking the selected sport is not a pick.
+    if (sport === get().sport) {
+      return;
+    }
+
+    set({ sport, hasUnsavedSportPick: get().selectedLocation === null });
+    rememberSelection(get());
+  },
   setLocationSearchInput: (value) => {
     get().locationRequestController.cancel();
     set((state) => {
       const selectedLocationValue = state.selectedLocation?.displayLabel ?? "";
       const shouldClearSelectedLocation =
         Boolean(state.selectedLocation) && value !== selectedLocationValue;
-      const isStartingNewSearch =
-        Boolean(state.selectedLocation) &&
-        state.locationSearchInput === selectedLocationValue &&
-        value !== selectedLocationValue;
+      const isStartingNewSearch = isStartingNewLocationSearch({
+        previousInput: state.locationSearchInput,
+        nextInput: value,
+        selectedLabel: state.selectedLocation?.displayLabel ?? null,
+      });
 
       return {
         locationSearchInput: value,
@@ -133,6 +165,10 @@ export const useHomeStore = create<HomeStoreState>((set, get) => ({
     });
   },
   selectLocation: (suggestion) => {
+    get().applyPrefilledLocation(suggestion);
+    rememberSelection(get());
+  },
+  applyPrefilledLocation: (suggestion) => {
     get().locationRequestController.cancel();
     set({
       selectedLocation: suggestion,
@@ -142,6 +178,11 @@ export const useHomeStore = create<HomeStoreState>((set, get) => ({
       locationSessionToken: createSessionToken(),
       pendingLocationSearchSubmit: null,
     });
+
+    if (get().hasUnsavedSportPick) {
+      set({ hasUnsavedSportPick: false });
+      rememberSelection(get());
+    }
   },
   startPrefilledLocationResolve: () =>
     set({ prefilledLocationResolveState: "resolving" }),

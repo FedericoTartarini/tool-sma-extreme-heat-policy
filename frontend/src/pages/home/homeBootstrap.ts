@@ -2,7 +2,6 @@ import type { HeatRiskProfile } from "@/domain/heatRiskProfile";
 import type { SportType } from "@/domain/sport";
 import type { PersistedHomeFilters } from "@/pages/home/browserState";
 import type {
-  HomeChannel,
   HomeStoreBootstrapPayload,
   LocationPrefillSource,
   PrefilledLocationResolveState,
@@ -40,8 +39,6 @@ export function resolveHomeBootstrapState({
   urlLocation,
   persistedFilters,
 }: ResolveHomeBootstrapStateParams): HomeStoreBootstrapPayload {
-  const channel: HomeChannel = hasUrlState ? "shared" : "direct";
-
   const profile = defaultProfile;
   /*
   let profile = defaultProfile;
@@ -50,7 +47,7 @@ export function resolveHomeBootstrapState({
   let locationSearchInput = "";
   let locationPrefillSource: LocationPrefillSource = "none";
 
-  if (channel === "shared") {
+  if (hasUrlState) {
     /*
     if (urlProfile) {
       profile = urlProfile;
@@ -84,11 +81,37 @@ export function resolveHomeBootstrapState({
     locationSearchInput.length > 0 ? "pending" : "idle";
 
   return {
-    channel,
     profile,
     sport,
     locationSearchInput,
     locationPrefillSource,
     prefilledLocationResolveState,
   };
+}
+
+interface HomeStoreUrlComparisonState {
+  profile: HeatRiskProfile;
+  sport: SportType;
+  locationSearchInput: string;
+  selectedLocationDisplayLabel: string | null;
+}
+
+/**
+ * Returns true when URL-driven bootstrap state no longer matches the Home store.
+ */
+export function shouldRebootstrapHomeFromUrl(
+  storeState: HomeStoreUrlComparisonState,
+  bootstrapState: HomeStoreBootstrapPayload,
+): boolean {
+  const locationMatches =
+    storeState.selectedLocationDisplayLabel ===
+      bootstrapState.locationSearchInput ||
+    (storeState.locationSearchInput === bootstrapState.locationSearchInput &&
+      bootstrapState.locationPrefillSource !== "none");
+
+  return (
+    storeState.sport !== bootstrapState.sport ||
+    storeState.profile !== bootstrapState.profile ||
+    !locationMatches
+  );
 }

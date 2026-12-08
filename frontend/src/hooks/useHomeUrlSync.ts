@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import type { HeatRiskProfile } from "@/domain/heatRiskProfile";
-import { savePersistedHomeFilters } from "@/pages/home/browserState";
 import type { SetQueryStates } from "@/pages/home/useHomeBootstrap";
 import { useHomeStore } from "@/store/homeStore";
 
@@ -10,16 +9,23 @@ interface UseHomeUrlSyncParams {
 }
 
 /**
- * Synchronizes successful Home filter selections into URL and local storage.
+ * Synchronizes successful Home filter selections into the URL.
  */
 export function useHomeUrlSync({
   setQueryStates,
   canSyncSelection,
 }: UseHomeUrlSyncParams): void {
-  const channel = useHomeStore((state) => state.channel);
   const profile = useHomeStore((state) => state.profile);
   const sport = useHomeStore((state) => state.sport);
-  const selectedLocation = useHomeStore((state) => state.selectedLocation);
+  const selectedLocationLabel = useHomeStore(
+    (state) => state.selectedLocation?.displayLabel ?? null,
+  );
+  const setQueryStatesRef = useRef(setQueryStates);
+
+  useEffect(() => {
+    setQueryStatesRef.current = setQueryStates;
+  }, [setQueryStates]);
+
   const lastAppliedRef = useRef<{
     profile: HeatRiskProfile;
     sport: string;
@@ -28,14 +34,24 @@ export function useHomeUrlSync({
   const syncRunRef = useRef(0);
 
   useEffect(() => {
-    if (!canSyncSelection || !selectedLocation) {
+    if (!canSyncSelection) {
+      return;
+    }
+
+    const {
+      profile: currentProfile,
+      sport: currentSport,
+      selectedLocation: currentSelectedLocation,
+    } = useHomeStore.getState();
+
+    if (!currentSelectedLocation) {
       return;
     }
 
     const nextSelection = {
-      profile,
-      sport,
-      loc: selectedLocation.displayLabel,
+      profile: currentProfile,
+      sport: currentSport,
+      loc: currentSelectedLocation.displayLabel,
     };
     const hasSelectionChanged =
       !lastAppliedRef.current ||
@@ -50,7 +66,7 @@ export function useHomeUrlSync({
     const runId = ++syncRunRef.current;
 
     void (async () => {
-      await setQueryStates(
+      await setQueryStatesRef.current(
         {
           profile: nextSelection.profile,
           sport: nextSelection.sport,
@@ -63,18 +79,11 @@ export function useHomeUrlSync({
         return;
       }
 
-      if (channel !== "shared") {
-        savePersistedHomeFilters(nextSelection);
-      }
-
       lastAppliedRef.current = nextSelection;
     })();
-  }, [
-    canSyncSelection,
-    channel,
-    profile,
-    selectedLocation,
-    setQueryStates,
-    sport,
-  ]);
+
+    return () => {
+      syncRunRef.current += 1;
+    };
+  }, [canSyncSelection, profile, selectedLocationLabel, sport]);
 }
