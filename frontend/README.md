@@ -171,7 +171,7 @@ Import rules:
 - Risk API failures keep the last valid result and do not silently fall back to fixtures.
 - Backend `weather_provider_unavailable` errors are mapped to a weather-provider-specific toast.
 - After a successful fetch, URL query params update (`profile`, `sport`, `loc`).
-- Home remembers the sport and location the user picks on Home: a pick is saved to localStorage when it is made, together with the rest of the selection shown. A selection that came from a URL (shared link, dashboard card, Back or Forward, reload) is not saved until the user picks something.
+- Home remembers the sport and location the user picks on Home: a pick is saved to localStorage when it is made, together with the rest of the selection shown (a sport picked before the prefilled location has resolved is saved once it resolves). A selection that came from a URL (shared link, dashboard card, Back or Forward, reload) is not saved until the user picks something.
 - Dates are formatted in the selected location timezone supplied by the backend.
 - API time contract: forecast responses must carry `time_utc` as ISO-8601 UTC (`...Z`) and `time_local` as ISO-8601 local time with an explicit offset.
 - Profile support is reserved for a future release. The frontend keeps the profile domain/store/API contract, but the Home filters do not currently expose a Profile select and bootstrap keeps the active profile fixed to `ADULT`.

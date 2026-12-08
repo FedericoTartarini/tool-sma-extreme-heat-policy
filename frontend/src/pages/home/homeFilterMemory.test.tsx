@@ -321,7 +321,14 @@ describe("what Home remembers", () => {
     });
   });
 
-  it("shows the saved filters on a bare Home URL", async () => {
+  it("saves nothing on a first visit that shows the default location", async () => {
+    await open("/");
+
+    expect(shown().loc).toBe(DEFAULT_LOCATION);
+    expect(saved()).toBeNull();
+  });
+
+  it("shows the saved filters on a bare Home URL without saving them again", async () => {
     window.localStorage.setItem(
       "home-filters:v1",
       JSON.stringify({
@@ -330,16 +337,15 @@ describe("what Home remembers", () => {
         loc: darwin.displayLabel,
       }),
     );
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
     await open("/");
 
     expect(shown()).toEqual({
       sport: SportType.Running,
       loc: darwin.displayLabel,
     });
-    expect(saved()).toEqual({
-      sport: SportType.Running,
-      loc: darwin.displayLabel,
-    });
+    expect(setItem).not.toHaveBeenCalled();
+    setItem.mockRestore();
   });
 
   it("saves a sport picked before the link's location has resolved", async () => {

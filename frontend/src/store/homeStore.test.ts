@@ -42,6 +42,7 @@ function resetHomeStore() {
     selectedLocation: null,
     prefilledLocationResolveState: "idle",
     locationSessionToken: INITIAL_SESSION_TOKEN,
+    hasUnsavedSportPick: false,
   });
 }
 
