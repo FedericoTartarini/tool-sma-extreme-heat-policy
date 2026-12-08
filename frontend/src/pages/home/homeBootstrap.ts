@@ -2,7 +2,6 @@ import type { HeatRiskProfile } from "@/domain/heatRiskProfile";
 import type { SportType } from "@/domain/sport";
 import type { PersistedHomeFilters } from "@/pages/home/browserState";
 import type {
-  HomeChannel,
   HomeStoreBootstrapPayload,
   LocationPrefillSource,
   PrefilledLocationResolveState,
@@ -10,8 +9,6 @@ import type {
 
 interface ResolveHomeBootstrapStateParams {
   hasUrlState: boolean;
-  /** URL filters came from a link inside the app (a dashboard card), not a shared link. */
-  isInAppNavigation?: boolean;
   defaultProfile: HeatRiskProfile;
   defaultSport: SportType;
   defaultLocationLabel: string;
@@ -35,7 +32,6 @@ export function resolveInitialLocationLabel(
  */
 export function resolveHomeBootstrapState({
   hasUrlState,
-  isInAppNavigation = false,
   defaultProfile,
   defaultSport,
   defaultLocationLabel,
@@ -43,9 +39,6 @@ export function resolveHomeBootstrapState({
   urlLocation,
   persistedFilters,
 }: ResolveHomeBootstrapStateParams): HomeStoreBootstrapPayload {
-  const channel: HomeChannel =
-    hasUrlState && !isInAppNavigation ? "shared" : "direct";
-
   const profile = defaultProfile;
   /*
   let profile = defaultProfile;
@@ -88,7 +81,6 @@ export function resolveHomeBootstrapState({
     locationSearchInput.length > 0 ? "pending" : "idle";
 
   return {
-    channel,
     profile,
     sport,
     locationSearchInput,

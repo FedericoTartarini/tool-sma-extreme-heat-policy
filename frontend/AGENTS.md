@@ -32,6 +32,6 @@ React 19, TypeScript, Vite, Mantine, React Router v7, nuqs, Zustand, TanStack Re
 - Retrieve failures show a retryable error and block risk fetch.
 - Risk API failures are surfaced and keep the last valid result.
 - On successful fetch, update `profile`, `sport`, and `loc` query params with replace history.
-- Persist `loc` filters to localStorage only for direct visits, never for shared links; saved locations persist on explicit save.
+- Home saves its filters to localStorage only when the user picks a sport or location on Home, at pick time and as the whole selection shown. A selection that came from a URL (shared link, dashboard card, Back or Forward, reload) is never saved by itself, and re-clicking the selected sport saves nothing. Saved locations persist on explicit save.
 - Forecast time display uses backend-provided `time_local` for point labels/grouping and `request.location.timezone` for date formatting.
 - Profile support is reserved for a future release: profile stays in the API, URL and localStorage contracts, Home filters show no Profile select, and bootstrap stays fixed to `ADULT`.

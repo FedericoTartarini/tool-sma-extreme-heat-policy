@@ -17,7 +17,6 @@ import {
 import { RiskStackedBar } from "@/components/dashboard/RiskStackedBar";
 import {
   buildDashboardHomePath,
-  DASHBOARD_HOME_LINK_STATE,
   type DashboardCardSchedule,
   type SavedDashboardCard,
   type UpdateDashboardCardScheduleResult,
@@ -298,7 +297,6 @@ function DashboardCardTitleLink({
     <Text
       component={Link}
       to={homePath}
-      state={DASHBOARD_HOME_LINK_STATE}
       fw={700}
       lineClamp={lineClamp}
       aria-label={ariaLabel}
@@ -318,7 +316,6 @@ function DashboardCardHomeOverlay({ homePath }: { homePath: string }) {
   return (
     <Link
       to={homePath}
-      state={DASHBOARD_HOME_LINK_STATE}
       tabIndex={-1}
       aria-hidden="true"
       style={{

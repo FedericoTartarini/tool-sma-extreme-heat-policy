@@ -17,7 +17,6 @@ import { Link } from "react-router-dom";
 import { DashboardRiskLevelBadge } from "@/components/dashboard/DashboardCardMetrics";
 import {
   buildDashboardHomePath,
-  DASHBOARD_HOME_LINK_STATE,
   type SavedDashboardCard,
 } from "@/domain/dashboard";
 import { sports } from "@/domain/sport";
@@ -248,7 +247,6 @@ export function WeeklyWindowPreview({
               <Button
                 component={Link}
                 to={buildDashboardHomePath(card.sport, card.displayLabel)}
-                state={DASHBOARD_HOME_LINK_STATE}
                 variant="light"
               >
                 {t("weeklyPreview.openHome")}

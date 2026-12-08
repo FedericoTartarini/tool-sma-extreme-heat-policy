@@ -25,55 +25,11 @@ describe("resolveHomeBootstrapState", () => {
         },
       }),
     ).toEqual({
-      channel: "shared",
       profile: DEFAULT_HEAT_RISK_PROFILE,
       sport: SportType.Basketball,
       locationSearchInput: "Perth, Western Australia, Australia",
       locationPrefillSource: "url",
       prefilledLocationResolveState: "pending",
-    });
-  });
-
-  it("treats a dashboard card link as a direct visit that uses the URL filters", () => {
-    expect(
-      resolveHomeBootstrapState({
-        hasUrlState: true,
-        isInAppNavigation: true,
-        defaultProfile: DEFAULT_HEAT_RISK_PROFILE,
-        defaultSport: DEFAULT_SPORT_TYPE,
-        defaultLocationLabel: "",
-        urlProfile: null,
-        urlSport: SportType.Basketball,
-        urlLocation: "Perth, Western Australia, Australia",
-        persistedFilters: null,
-      }),
-    ).toEqual({
-      channel: "direct",
-      profile: DEFAULT_HEAT_RISK_PROFILE,
-      sport: SportType.Basketball,
-      locationSearchInput: "Perth, Western Australia, Australia",
-      locationPrefillSource: "url",
-      prefilledLocationResolveState: "pending",
-    });
-  });
-
-  it("ignores in-app navigation when the URL has no filters", () => {
-    expect(
-      resolveHomeBootstrapState({
-        hasUrlState: false,
-        isInAppNavigation: true,
-        defaultProfile: DEFAULT_HEAT_RISK_PROFILE,
-        defaultSport: DEFAULT_SPORT_TYPE,
-        defaultLocationLabel: "Sydney, New South Wales, Australia",
-        urlProfile: null,
-        urlSport: null,
-        urlLocation: null,
-        persistedFilters: null,
-      }),
-    ).toMatchObject({
-      channel: "direct",
-      locationSearchInput: "Sydney, New South Wales, Australia",
-      locationPrefillSource: "default",
     });
   });
 
@@ -94,7 +50,6 @@ describe("resolveHomeBootstrapState", () => {
         },
       }),
     ).toEqual({
-      channel: "direct",
       profile: DEFAULT_HEAT_RISK_PROFILE,
       sport: SportType.Running,
       locationSearchInput: "Dampier, Western Australia, Australia",
@@ -116,7 +71,6 @@ describe("resolveHomeBootstrapState", () => {
         persistedFilters: null,
       }),
     ).toEqual({
-      channel: "direct",
       profile: DEFAULT_HEAT_RISK_PROFILE,
       sport: DEFAULT_SPORT_TYPE,
       locationSearchInput: "Sydney, New South Wales, Australia",
@@ -141,7 +95,6 @@ describe("resolveHomeBootstrapState", () => {
         } as PersistedHomeFilters,
       }),
     ).toEqual({
-      channel: "direct",
       profile: DEFAULT_HEAT_RISK_PROFILE,
       sport: SportType.Running,
       locationSearchInput: "Perth, Western Australia, Australia",
@@ -238,7 +191,6 @@ describe("resolveHomeBootstrapState", () => {
         persistedFilters: null,
       }),
     ).toEqual({
-      channel: "direct",
       profile: DEFAULT_HEAT_RISK_PROFILE,
       sport: DEFAULT_SPORT_TYPE,
       locationSearchInput: "",

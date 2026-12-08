@@ -69,27 +69,6 @@ describe("useHomeUrlSync", () => {
     );
   });
 
-  it("saves the selection on a direct visit", async () => {
-    useHomeStore.setState({ channel: "direct" });
-
-    await syncHome();
-
-    expect(savedFilters()).toEqual({
-      profile: "ADULT",
-      sport: SportType.Basketball,
-      loc: perth.displayLabel,
-    });
-  });
-
-  it("does not save the selection from a shared link", async () => {
-    useHomeStore.setState({ channel: "shared" });
-
-    await syncHome();
-
-    expect(setQueryStates).toHaveBeenCalledOnce();
-    expect(savedFilters()).toBeNull();
-  });
-
   it("writes nothing until the selection can be synced", async () => {
     await syncHome(false);
 

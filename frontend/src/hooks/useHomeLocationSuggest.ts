@@ -130,6 +130,9 @@ export function useHomeLocationSuggest(): UseHomeLocationSuggestResult {
     (state) => state.setLocationSearchInput,
   );
   const selectLocation = useHomeStore((state) => state.selectLocation);
+  const applyPrefilledLocation = useHomeStore(
+    (state) => state.applyPrefilledLocation,
+  );
   const startPrefilledLocationResolve = useHomeStore(
     (state) => state.startPrefilledLocationResolve,
   );
@@ -267,7 +270,7 @@ export function useHomeLocationSuggest(): UseHomeLocationSuggestResult {
       hasMapboxToken,
       mapboxAccessToken,
       request,
-      selectLocation,
+      selectLocation: applyPrefilledLocation,
       setHasRetrieveError,
     }).finally(() => {
       if (!request.signal.aborted) {
@@ -275,6 +278,7 @@ export function useHomeLocationSuggest(): UseHomeLocationSuggestResult {
       }
     });
   }, [
+    applyPrefilledLocation,
     finishPrefilledLocationResolve,
     hasDebounced,
     hasMapboxToken,
@@ -287,7 +291,6 @@ export function useHomeLocationSuggest(): UseHomeLocationSuggestResult {
     queryForRequest,
     dedupedSuggestions,
     retrieveController,
-    selectLocation,
     selectedLocation,
     startPrefilledLocationResolve,
     suggestQuery.isSuccess,

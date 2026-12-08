@@ -72,20 +72,6 @@ export function toDashboardCardKey(
 }
 
 /**
- * Router state on card links to Home. It marks the visit as in-app navigation,
- * so Home treats it as a direct visit and keeps saving filter choices.
- */
-export const DASHBOARD_HOME_LINK_STATE = { from: "dashboard" } as const;
-
-export function isDashboardHomeLinkState(state: unknown): boolean {
-  return (
-    typeof state === "object" &&
-    state !== null &&
-    (state as { from?: unknown }).from === DASHBOARD_HOME_LINK_STATE.from
-  );
-}
-
-/**
  * Builds the home page URL for a saved dashboard card.
  */
 export function buildDashboardHomePath(

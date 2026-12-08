@@ -35,7 +35,6 @@ const PERTH_LOCATION: LocationSuggestion = {
 function resetHomeStore() {
   useHomeStore.setState({
     isBootstrapped: false,
-    channel: "direct",
     profile: DEFAULT_HEAT_RISK_PROFILE,
     sport: DEFAULT_SPORT_TYPE,
     locationSearchInput: "",
@@ -114,7 +113,6 @@ describe("homeStore location search", () => {
 
   it("tracks prefilled location resolve state transitions", () => {
     useHomeStore.getState().bootstrap({
-      channel: "shared",
       profile: DEFAULT_HEAT_RISK_PROFILE,
       sport: DEFAULT_SPORT_TYPE,
       locationSearchInput: "Singapore, Singapore",

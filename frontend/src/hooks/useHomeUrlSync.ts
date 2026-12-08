@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import type { HeatRiskProfile } from "@/domain/heatRiskProfile";
-import { savePersistedHomeFilters } from "@/pages/home/browserState";
 import type { SetQueryStates } from "@/pages/home/useHomeBootstrap";
 import { useHomeStore } from "@/store/homeStore";
 
@@ -10,7 +9,7 @@ interface UseHomeUrlSyncParams {
 }
 
 /**
- * Synchronizes successful Home filter selections into URL and local storage.
+ * Synchronizes successful Home filter selections into the URL.
  */
 export function useHomeUrlSync({
   setQueryStates,
@@ -40,7 +39,6 @@ export function useHomeUrlSync({
     }
 
     const {
-      channel,
       profile: currentProfile,
       sport: currentSport,
       selectedLocation: currentSelectedLocation,
@@ -79,10 +77,6 @@ export function useHomeUrlSync({
 
       if (runId !== syncRunRef.current) {
         return;
-      }
-
-      if (channel !== "shared") {
-        savePersistedHomeFilters(nextSelection);
       }
 
       lastAppliedRef.current = nextSelection;
