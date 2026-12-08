@@ -61,10 +61,12 @@ export function FiltersSection({ onLocationError }: FiltersSectionProps) {
     locationSearchInput,
     locationSuggestions,
     isSuggestLoading,
+    areSuggestionsCurrent,
     shouldOpenLocationDropdown,
     suggestErrorReason,
     onLocationSearchInputChange,
     onLocationOptionSubmit,
+    onLocationSearchSubmit,
   } = useHomeLocationSuggest();
   const isShowingCommittedLocation =
     selectedLocation !== null &&
@@ -84,8 +86,7 @@ export function FiltersSection({ onLocationError }: FiltersSectionProps) {
           suggestions={locationSuggestions}
           isLoading={isSuggestLoading}
           isCommitted={isShowingCommittedLocation}
-          openDropdownWhenTyping
-          enableSelectOnCommittedClick
+          areSuggestionsCurrent={areSuggestionsCurrent}
           autoOpenWhenSuggestionsReady={shouldOpenLocationDropdown}
           isSuggestionSaved={(suggestion) =>
             isSuggestionAlreadySaved(savedLocations, suggestion)
@@ -100,6 +101,7 @@ export function FiltersSection({ onLocationError }: FiltersSectionProps) {
           }
           onChange={onLocationSearchInputChange}
           onOptionSubmit={onLocationOptionSubmit}
+          onSearchSubmit={onLocationSearchSubmit}
         />
 
         <SportSelectField

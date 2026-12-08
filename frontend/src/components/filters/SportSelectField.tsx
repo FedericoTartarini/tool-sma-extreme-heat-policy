@@ -1,5 +1,5 @@
 import { Box, Group, Select, Text } from "@mantine/core";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FILTER_FIELD_LABEL_WIDTH } from "@/components/filters/LocationSuggestField";
 import { CONTENT_GAP } from "@/config/uiLayout";
@@ -36,6 +36,12 @@ export function SportSelectField({
     [t],
   );
 
+  // An empty search shows the current sport as placeholder, so typing filters
+  // all sports instead of appending to the current sport's label.
+  const [sportSearch, setSportSearch] = useState<string | null>(null);
+  const selectedSportLabel =
+    sportOptions.find((option) => option.value === value)?.label ?? "";
+
   const handleSportChange = (nextValue: string | null) => {
     // Clicking the selected sport deselects it (null); report it as picked
     // again so callers can react, e.g. retry its image.
@@ -59,6 +65,12 @@ export function SportSelectField({
           value={value}
           onChange={handleSportChange}
           searchable
+          searchValue={sportSearch ?? selectedSportLabel}
+          onSearchChange={setSportSearch}
+          placeholder={selectedSportLabel}
+          onFocus={() => setSportSearch("")}
+          onOptionSubmit={() => setSportSearch(null)}
+          selectFirstOptionOnChange
           nothingFoundMessage={t("home.sections.filters.sportNotFound")}
           disabled={disabled}
         />
