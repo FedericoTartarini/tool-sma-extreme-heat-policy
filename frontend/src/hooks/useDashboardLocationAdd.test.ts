@@ -164,6 +164,51 @@ describe("dashboard location search submit", () => {
     expect(retrieveLocationCoordinates).not.toHaveBeenCalled();
     expect(useDashboardStore.getState().draftLocation).toBeNull();
   });
+
+  it("drops an Enter when the text is edited back to a search already listed", async () => {
+    vi.mocked(suggestLocations).mockImplementation(async ({ query }) =>
+      query === "Sydney" ? [SYDNEY_SUGGESTION] : new Promise(() => undefined),
+    );
+
+    act(() => addForm.onLocationSearchInputChange("Sydney"));
+    // Outlast the typing pause, so "Sydney" has its suggestions listed.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 900));
+    });
+    await flush();
+    expect(addForm.locationSuggestions).toHaveLength(1);
+
+    act(() => addForm.onLocationSearchInputChange("Sydney N"));
+    act(() => addForm.onLocationSearchSubmit());
+    act(() => addForm.onLocationSearchInputChange("Sydney"));
+    await flush();
+
+    expect(retrieveLocationCoordinates).not.toHaveBeenCalled();
+    expect(useDashboardStore.getState().draftLocation).toBeNull();
+  });
+
+  it("acts on a second Enter for the same text after a failed lookup", async () => {
+    vi.mocked(suggestLocations).mockResolvedValue([SYDNEY_SUGGESTION]);
+    vi.mocked(retrieveLocationCoordinates).mockRejectedValueOnce(
+      new Error("lookup failed"),
+    );
+    vi.mocked(retrieveLocationCoordinates).mockResolvedValue({
+      latitude: SYDNEY_LOCATION.latitude!,
+      longitude: SYDNEY_LOCATION.longitude!,
+    });
+
+    act(() => addForm.onLocationSearchInputChange("Sydney"));
+    act(() => addForm.onLocationSearchSubmit());
+    await flush();
+    expect(useDashboardStore.getState().draftLocation).toBeNull();
+
+    act(() => addForm.onLocationSearchSubmit());
+    await flush();
+
+    expect(useDashboardStore.getState().draftLocation?.displayLabel).toBe(
+      SYDNEY_LOCATION.displayLabel,
+    );
+  });
 });
 
 describe("dashboard location add", () => {

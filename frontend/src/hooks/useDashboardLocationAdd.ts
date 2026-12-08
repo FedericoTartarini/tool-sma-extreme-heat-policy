@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useDebouncedValue } from "@mantine/hooks";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { suggestLocations } from "@/api/mapboxSuggest";
 import {
   canAddDashboardCard,
@@ -100,7 +100,9 @@ export function useDashboardLocationAdd(): UseDashboardLocationAddResult {
     null,
   );
   // Search text the user pressed Enter on before its suggestions were ready.
-  const pendingSearchSubmitRef = useRef<string | null>(null);
+  const [pendingSearchSubmit, setPendingSearchSubmit] = useState<string | null>(
+    null,
+  );
   const retrieveController = useMemo(
     () => createLatestAbortableRequestController(),
     [],
@@ -113,6 +115,8 @@ export function useDashboardLocationAdd(): UseDashboardLocationAddResult {
     query,
     LOCATION_SUGGEST_DEBOUNCE_MS,
   );
+  // A submit is only live while the input still holds the text it was made for.
+  const isSearchSubmitPending = pendingSearchSubmit === query;
   // Pressing Enter should not wait out the typing debounce.
   const debouncedQueryValue =
     lastSubmittedQuery === query ? query : debouncedQuery.trim();
@@ -238,6 +242,7 @@ export function useDashboardLocationAdd(): UseDashboardLocationAddResult {
       setHasRetrieveError(false);
     }
 
+    setPendingSearchSubmit(null);
     setLocationSearchInput(value);
   };
 
@@ -257,7 +262,7 @@ export function useDashboardLocationAdd(): UseDashboardLocationAddResult {
   const onLocationSearchSubmit = () => {
     if (query.length > 0) {
       setLastSubmittedQuery(query);
-      pendingSearchSubmitRef.current = query;
+      setPendingSearchSubmit(query);
     }
   };
 
@@ -267,22 +272,22 @@ export function useDashboardLocationAdd(): UseDashboardLocationAddResult {
   // Commits the top-ranked suggestion once suggestions for the submitted text
   // arrive. The submit is cleared either way, so a failed or empty search
   // never commits later on its own.
-  useEffect(() => {
-    if (pendingSearchSubmitRef.current === null) {
-      return;
-    }
-
-    if (shouldSuggest && !areSuggestionsCurrent && !suggestQuery.isError) {
-      return;
-    }
-
-    pendingSearchSubmitRef.current = null;
+  const isSearchSubmitSettled =
+    isSearchSubmitPending &&
+    !(shouldSuggest && !areSuggestionsCurrent && !suggestQuery.isError);
+  const settleSearchSubmit = useEffectEvent(() => {
+    setPendingSearchSubmit(null);
     const topSuggestion = areSuggestionsCurrent ? dedupedSuggestions[0] : null;
 
     if (topSuggestion) {
       void resolveDraftLocation(topSuggestion);
     }
   });
+  useEffect(() => {
+    if (isSearchSubmitSettled) {
+      settleSearchSubmit();
+    }
+  }, [isSearchSubmitSettled]);
 
   const onAddCardClick = (): DashboardLocationAddErrorReason | null => {
     if (!canAddMoreCards) {
