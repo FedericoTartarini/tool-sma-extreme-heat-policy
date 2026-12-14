@@ -1,3 +1,6 @@
+// Vitest 4 no longer pulls in Node types, and tsconfig.app.json only loads
+// browser types, so this Node-only test helper opts in to them here.
+/// <reference types="node" />
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { expect } from "vitest";
