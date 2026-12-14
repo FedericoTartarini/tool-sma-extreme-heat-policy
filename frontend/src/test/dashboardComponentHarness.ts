@@ -44,7 +44,6 @@ export async function createDashboardComponentHost(): Promise<DashboardComponent
 
   const i18n = createInstance();
   await i18n.use(initReactI18next).init({
-    initAsync: false,
     lng: "en",
     fallbackLng: "en",
     resources: { en: { translation: en }, "zh-CN": { translation: zh } },

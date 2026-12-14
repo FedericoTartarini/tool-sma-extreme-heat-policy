@@ -40,7 +40,6 @@ beforeEach(async () => {
   });
   language = createInstance();
   await language.use(initReactI18next).init({
-    initAsync: false,
     lng: "en",
     fallbackLng: "en",
     resources: { en: { translation: en }, "zh-CN": { translation: zh } },
