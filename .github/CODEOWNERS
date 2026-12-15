@@ -1,2 +1,9 @@
-# Federico must review and approve all pull requests before merge.
-* @FedericoTartarini
+# Federico approves the user-facing app, CI and the rules agents follow.
+# Owning .github/ also covers this file, so nobody can drop an owner unreviewed.
+/frontend/      @FedericoTartarini
+/.github/       @FedericoTartarini
+**/AGENTS.md    @FedericoTartarini
+**/CLAUDE.md    @FedericoTartarini
+
+# backend/ and docs have no owner: Yehui can merge them into development once
+# CI passes and the AI review findings are dealt with.
