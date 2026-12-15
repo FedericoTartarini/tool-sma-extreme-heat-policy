@@ -79,5 +79,6 @@ export function sydneyHeatRiskResponse(): HeatRiskApiResponse {
       },
     },
     forecast,
+    daily_weather: [],
   };
 }

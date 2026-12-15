@@ -53,6 +53,7 @@ function responseFor(
       ...point,
       heat_risk: { ...point.heat_risk, risk_level_interpolated: currentRisk },
     })),
+    daily_weather: response.daily_weather,
   };
 }
 

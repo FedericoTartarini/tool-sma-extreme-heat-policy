@@ -83,6 +83,7 @@ describe("dashboardForecast", () => {
           },
         },
         forecast: FORECAST,
+        daily_weather: [],
       }),
     ).toEqual({
       sport: "SOCCER",
