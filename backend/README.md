@@ -189,9 +189,12 @@ Example response:
       "humidity_at_max_pct": 48.0,
       "humidity_at_min_pct": 88.0,
       "uv_index_max_time_local": "13:00",
-      "avg_wind_speed_ms": 2.1,
       "cloud_cover_at_max_pct": 45.0,
-      "cloud_cover_at_min_pct": 90.0
+      "cloud_cover_at_min_pct": 90.0,
+      "wind_at_max_ms": 3.4,
+      "wind_at_min_ms": 0.7,
+      "wind_category_at_max": "moderate",
+      "wind_category_at_min": "light"
     }
   ]
 }
@@ -241,16 +244,24 @@ Example response:
    - Every metric inside a `daily_weather` row is nullable. Missing values are
      returned as `null`; the keys are always present.
    - `daily_weather` also includes calendar-day temperature, humidity, UV max
-     (value and time), and average wind derived from the full provider hourly
-     series (not the risk-trimmed `forecast[]` window). `avg_wind_speed_ms` is
-     the average at the risk model's 1.1 m height, converted from
-     `wind_speed_10m` the same way as the risk input. Negative provider wind
-     speeds are treated as invalid and left out of the average.
+     (value and time), cloud cover and wind derived from the full provider
+     hourly series (not the risk-trimmed `forecast[]` window).
      `cloud_cover_at_max_pct` and `cloud_cover_at_min_pct` are the hourly
      `cloud_cover` (total cloud cover, %) at the hour of `max_temp_c` and
      `min_temp_c`, the same hours as the humidity fields. Each is `null` when
      its hour has no valid value: non-numeric, non-finite or outside 0-100.
      Other hours never stand in for it.
+   - `wind_at_max_ms` and `wind_at_min_ms` are the wind at those same two
+     hours, at the risk model's 1.1 m height, converted from `wind_speed_10m`
+     the same way as the risk input. `wind_category_at_max` and
+     `wind_category_at_min` name its strength with a Beaufort word: `calm`
+     (under 0.3 m/s at 10 m), `light` (0.3 to 5.4), `moderate` (5.5 to 7.9),
+     `fresh` (8.0 to 10.7) or `strong` (10.8 and over). The word is judged on
+     the provider's 10 m wind, because the Beaufort ranges are defined at
+     10 m. Height scaling multiplies every speed by the same factor, so this
+     gives the same word as comparing the 1.1 m speed with ranges scaled down
+     to 1.1 m. A negative provider wind speed is invalid, and its hour then
+     has `null` for both the speed and the word. Other hours never stand in.
    - When multiple hours share the same max/min temperature or max UV index,
      the earliest local hour that day is used for the reported time.
 3. Resolve the IANA timezone from `latitude` and `longitude`, then require the
