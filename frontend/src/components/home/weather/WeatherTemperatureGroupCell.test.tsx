@@ -57,6 +57,33 @@ describe("WeatherTemperatureGroupCell", () => {
     );
   });
 
+  it("renders cloud cover at the hottest hour below the humidity", () => {
+    const details: DayWeatherDetails = {
+      maxTempC: 29.6,
+      humidityAtMaxPct: 22,
+      cloudCoverAtMaxPct: 40,
+      maxTempTimeLocal: "14:00",
+    };
+
+    const markup = renderToStaticMarkup(
+      <MantineProvider>
+        <WeatherTemperatureGroupCell
+          group={MAX_TEMPERATURE_GROUP}
+          details={details}
+        />
+      </MantineProvider>,
+    );
+    const humidityAt = markup.indexOf(
+      "home.sections.forecast.weatherDetails.metrics.humidityAtMaxPct | ",
+    );
+    const cloudAt = markup.indexOf(
+      "home.sections.forecast.weatherDetails.metrics.cloudCoverAtMaxPct | ",
+    );
+
+    expect(humidityAt).toBeGreaterThan(-1);
+    expect(cloudAt).toBeGreaterThan(humidityAt);
+  });
+
   it("renders the peak time in the selected language", () => {
     i18nState.resolvedLanguage = "zh-CN";
     const details: DayWeatherDetails = {

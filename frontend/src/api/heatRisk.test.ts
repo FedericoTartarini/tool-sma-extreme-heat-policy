@@ -118,6 +118,7 @@ describe("fetchHeatRisk", () => {
               max_temp_c: "hot",
               min_temp_c: 0,
               cumulative_rainfall_mm: 0,
+              cloud_cover_at_max_pct: "cloudy",
             },
           ],
         }),
@@ -160,6 +161,7 @@ describe("fetchHeatRisk", () => {
         max_temp_c: null,
         min_temp_c: 0,
         cumulative_rainfall_mm: 0,
+        cloud_cover_at_max_pct: null,
       },
     ]);
     expect(warnSpy).toHaveBeenCalledWith(
@@ -172,7 +174,10 @@ describe("fetchHeatRisk", () => {
     );
     expect(warnSpy).toHaveBeenCalledWith(
       "Ignoring malformed daily weather fields.",
-      { date: "2026-03-12", fields: ["max_temp_c"] },
+      {
+        date: "2026-03-12",
+        fields: ["max_temp_c", "cloud_cover_at_max_pct"],
+      },
     );
     expect(warnSpy).toHaveBeenCalledTimes(3);
   });

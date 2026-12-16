@@ -55,12 +55,12 @@ describe("listAvailableWeatherTemperatureGroups", () => {
       {
         id: "minTemperature",
         primaryField: "minTempC",
-        detailFields: ["humidityAtMinPct"],
+        detailFields: ["humidityAtMinPct", "cloudCoverAtMinPct"],
       },
       {
         id: "maxTemperature",
         primaryField: "maxTempC",
-        detailFields: ["humidityAtMaxPct"],
+        detailFields: ["humidityAtMaxPct", "cloudCoverAtMaxPct"],
       },
     ]);
   });
@@ -70,12 +70,12 @@ describe("listAvailableWeatherTemperatureGroups", () => {
       {
         id: "minTemperature",
         primaryField: "minTempC",
-        detailFields: ["humidityAtMinPct"],
+        detailFields: ["humidityAtMinPct", "cloudCoverAtMinPct"],
       },
       {
         id: "maxTemperature",
         primaryField: "maxTempC",
-        detailFields: ["humidityAtMaxPct"],
+        detailFields: ["humidityAtMaxPct", "cloudCoverAtMaxPct"],
       },
     ]);
   });

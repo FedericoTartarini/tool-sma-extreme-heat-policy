@@ -65,6 +65,8 @@ export interface DailyWeatherApiSummary {
   humidity_at_min_pct?: number | null;
   uv_index_max_time_local?: string | null;
   avg_wind_speed_ms?: number | null;
+  cloud_cover_at_max_pct?: number | null;
+  cloud_cover_at_min_pct?: number | null;
 }
 
 export interface HeatRiskApiResponse {
@@ -199,6 +201,8 @@ const DAILY_WEATHER_FIELD_VALIDATORS = {
   humidity_at_min_pct: isFiniteNumber,
   uv_index_max_time_local: isLocalTimeLabel,
   avg_wind_speed_ms: isFiniteNumber,
+  cloud_cover_at_max_pct: isFiniteNumber,
+  cloud_cover_at_min_pct: isFiniteNumber,
 } satisfies {
   [Field in Exclude<keyof DailyWeatherApiSummary, "date">]: (
     value: unknown,

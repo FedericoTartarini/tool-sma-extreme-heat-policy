@@ -22,6 +22,7 @@ def _hours(
     rh: list[float | None],
     wind: list[float | None],
     uv: list[float | None],
+    cloud: list[float | None] | None = None,
 ) -> list[CalendarHourlyWeatherPoint]:
     """Build consecutive provider-local hours for aggregation tests."""
 
@@ -32,6 +33,7 @@ def _hours(
             rh=rh[idx],
             v_z1=wind[idx],
             uv_index=uv[idx],
+            cloud_cover_pct=cloud[idx] if cloud is not None else None,
         )
         for idx in range(len(tdb))
     ]
@@ -63,6 +65,7 @@ def test_build_daily_weather_aggregates_full_calendar_day() -> None:
         rh=[50.0, 22.0, 49.0],
         wind=[1.0, 3.0, 2.0],
         uv=[1.0, 8.5, 4.0],
+        cloud=[20.0, 35.0, 80.0],
     )
 
     [summary] = build_daily_weather(
@@ -79,6 +82,8 @@ def test_build_daily_weather_aggregates_full_calendar_day() -> None:
     assert summary.uv_index_max == pytest.approx(8.5)
     assert summary.uv_index_max_time_local == "12:00"
     assert summary.avg_wind_speed_ms == pytest.approx(2.0)
+    assert summary.cloud_cover_at_max_pct == pytest.approx(35.0)
+    assert summary.cloud_cover_at_min_pct == pytest.approx(20.0)
     assert summary.sunrise_local == "06:30"
     assert summary.sunset_local == "19:45"
     assert summary.precip_prob_max_pct == pytest.approx(40.0)
@@ -153,3 +158,40 @@ def test_build_daily_weather_keeps_provider_daily_row_without_hours() -> None:
     assert summary.max_temp_c is None
     assert summary.max_temp_time_local is None
     assert summary.avg_wind_speed_ms is None
+
+
+def test_build_daily_weather_leaves_cloud_cover_null_when_hottest_hour_lacks_it() -> None:
+    """Cloud cover comes only from the hottest hour; other hours never stand in for it."""
+
+    hours = _hours(
+        datetime(2026, 3, 9, 8, 0, tzinfo=SYDNEY),
+        step_hours=2,
+        tdb=[20.0, 25.0, 22.0],
+        rh=[50.0, 40.0, 45.0],
+        wind=[1.0, 1.0, 1.0],
+        uv=[2.0, 6.0, 3.0],
+        cloud=[10.0, None, 70.0],
+    )
+
+    [summary] = build_daily_weather(calendar_hours=hours, daily=[], model_wind_speed=_unscaled_wind)
+
+    assert summary.cloud_cover_at_max_pct is None
+    assert summary.max_temp_time_local == "10:00"
+    assert summary.cloud_cover_at_min_pct == pytest.approx(10.0)
+
+
+def test_build_daily_weather_leaves_cloud_cover_null_without_any_values() -> None:
+    hours = _hours(
+        datetime(2026, 3, 9, 8, 0, tzinfo=SYDNEY),
+        step_hours=1,
+        tdb=[20.0],
+        rh=[50.0],
+        wind=[1.0],
+        uv=[2.0],
+    )
+
+    [summary] = build_daily_weather(calendar_hours=hours, daily=[], model_wind_speed=_unscaled_wind)
+
+    assert summary.cloud_cover_at_max_pct is None
+    assert summary.cloud_cover_at_min_pct is None
+    assert summary.uv_index_max == pytest.approx(2.0)

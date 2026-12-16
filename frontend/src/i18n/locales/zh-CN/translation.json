@@ -322,7 +322,6 @@
           "unavailable": "—",
           "unavailableForDay": "当天天气详情不可用",
           "groups": {
-            "temperatureHumidity": "温度与湿度",
             "wind": "风",
             "uv": "紫外线",
             "precipitation": "降水",
@@ -333,8 +332,10 @@
           "metrics": {
             "maxTempC": "最高温度",
             "minTempC": "最低温度",
-            "humidityAtMaxPct": "最高温时湿度",
-            "humidityAtMinPct": "最低温时湿度",
+            "humidityAtMaxPct": "湿度",
+            "humidityAtMinPct": "湿度",
+            "cloudCoverAtMaxPct": "云量",
+            "cloudCoverAtMinPct": "云量",
             "avgWindSpeedMs": "平均风速",
             "uvIndexMax": "最大紫外线指数",
             "cumulativeRainfallMm": "全天总量",

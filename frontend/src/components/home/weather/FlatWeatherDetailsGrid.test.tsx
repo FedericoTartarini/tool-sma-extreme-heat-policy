@@ -59,7 +59,7 @@ describe("FlatWeatherDetailsGrid", () => {
     );
 
     expect(markup).toContain(
-      "home.sections.forecast.weatherDetails.groups.temperatureHumidity",
+      "home.sections.forecast.weatherDetails.metrics.maxTempC",
     );
     expect(markup).not.toContain(
       "home.sections.forecast.weatherDetails.groups.wind",
@@ -104,6 +104,9 @@ describe("FlatWeatherDetailsGrid", () => {
     );
 
     expect(markup).toContain(
+      "home.sections.forecast.weatherDetails.metrics.maxTempC",
+    );
+    expect(markup).not.toContain(
       "home.sections.forecast.weatherDetails.groups.temperatureHumidity",
     );
     expect(markup).toContain("home.sections.forecast.weatherDetails.groups.uv");
@@ -148,7 +151,7 @@ describe("FlatWeatherDetailsGrid", () => {
       "home.sections.forecast.weatherDetails.unavailableForDay",
     );
     expect(markup).not.toContain(
-      "home.sections.forecast.weatherDetails.groups.temperatureHumidity",
+      "home.sections.forecast.weatherDetails.metrics.maxTempC",
     );
   });
 });

@@ -27,7 +27,11 @@ export interface WeatherDetailsTemperatureGroupDefinition {
 
 export interface WeatherDetailsGroupDefinition {
   id: WeatherDetailsGroupId;
-  titleKey: `home.sections.forecast.weatherDetails.groups.${WeatherDetailsGroupId}`;
+  /** Omitted for temperature, whose min and max labels already say what the box shows. */
+  titleKey?: `home.sections.forecast.weatherDetails.groups.${Exclude<
+    WeatherDetailsGroupId,
+    "temperatureHumidity"
+  >}`;
   temperatureGroups?: readonly WeatherDetailsTemperatureGroupDefinition[];
   metrics: readonly WeatherDetailsMetricDefinition[];
 }
@@ -37,12 +41,12 @@ export const WEATHER_TEMPERATURE_GROUPS: readonly WeatherDetailsTemperatureGroup
     {
       id: "minTemperature",
       primaryField: "minTempC",
-      detailFields: ["humidityAtMinPct"],
+      detailFields: ["humidityAtMinPct", "cloudCoverAtMinPct"],
     },
     {
       id: "maxTemperature",
       primaryField: "maxTempC",
-      detailFields: ["humidityAtMaxPct"],
+      detailFields: ["humidityAtMaxPct", "cloudCoverAtMaxPct"],
     },
   ];
 
@@ -73,6 +77,20 @@ export const WEATHER_DETAILS_METRICS: readonly WeatherDetailsMetricDefinition[] 
       field: "humidityAtMinPct",
       labelKey:
         "home.sections.forecast.weatherDetails.metrics.humidityAtMinPct",
+      unitKey: "percent",
+      decimals: 0,
+    },
+    {
+      field: "cloudCoverAtMaxPct",
+      labelKey:
+        "home.sections.forecast.weatherDetails.metrics.cloudCoverAtMaxPct",
+      unitKey: "percent",
+      decimals: 0,
+    },
+    {
+      field: "cloudCoverAtMinPct",
+      labelKey:
+        "home.sections.forecast.weatherDetails.metrics.cloudCoverAtMinPct",
       unitKey: "percent",
       decimals: 0,
     },
@@ -132,8 +150,6 @@ export const WEATHER_DETAILS_GROUP_DEFINITIONS: readonly WeatherDetailsGroupDefi
   [
     {
       id: "temperatureHumidity",
-      titleKey:
-        "home.sections.forecast.weatherDetails.groups.temperatureHumidity",
       temperatureGroups: WEATHER_TEMPERATURE_GROUPS,
       metrics: [],
     },

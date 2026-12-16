@@ -98,6 +98,8 @@ class SuccessfulRiskService:
                     humidity_at_min_pct=49.0,
                     uv_index_max_time_local="13:00",
                     avg_wind_speed_ms=2.8,
+                    cloud_cover_at_max_pct=45.0,
+                    cloud_cover_at_min_pct=90.0,
                 ),
             ],
         )
@@ -216,6 +218,8 @@ def test_post_home_risk_success_returns_forecast_centric_contract(
                 "humidity_at_min_pct": 49.0,
                 "uv_index_max_time_local": "13:00",
                 "avg_wind_speed_ms": 2.8,
+                "cloud_cover_at_max_pct": 45.0,
+                "cloud_cover_at_min_pct": 90.0,
             },
         ],
     }

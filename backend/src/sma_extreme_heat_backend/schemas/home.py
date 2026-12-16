@@ -103,6 +103,8 @@ class DailyWeatherSummary(BaseModel):
     humidity_at_min_pct: FiniteFloat | None = None
     uv_index_max_time_local: str | None = Field(default=None, pattern=r"^\d{2}:\d{2}$")
     avg_wind_speed_ms: FiniteFloat | None = None
+    cloud_cover_at_max_pct: FiniteFloat | None = None
+    cloud_cover_at_min_pct: FiniteFloat | None = None
 
 
 class RiskResponse(BaseModel):
