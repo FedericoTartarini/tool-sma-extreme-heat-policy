@@ -40,7 +40,7 @@ React frontend ──► FastAPI backend ──► Open-Meteo forecast
 
 - Python 3.12
 - [`uv`](https://docs.astral.sh/uv/)
-- Node.js 24 LTS
+- Node.js 26 LTS
 - pnpm 11.5.2 (through Corepack)
 - A free [Mapbox public access token](https://account.mapbox.com/access-tokens/)
 
