@@ -30,6 +30,18 @@ export function createForecastUpdatedToast(id: number): HomeToastEvent {
 }
 
 /**
+ * Builds the success toast shown after the user saves a location.
+ */
+export function createLocationSavedToast(id: number): HomeToastEvent {
+  return {
+    id,
+    i18nKey: "home.notifications.locationSaved",
+    variant: "success",
+    durationMs: HOME_SUCCESS_TOAST_DURATION_MS,
+  };
+}
+
+/**
  * Builds the error toast shown when a heat-risk calculation fails.
  *
  * Returns `null` when the reason has no mapped user-facing message so callers

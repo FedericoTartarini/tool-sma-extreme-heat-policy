@@ -8,6 +8,13 @@ import { formatWeekday } from "@/lib/scheduleFormat";
 
 const WEEKDAYS: readonly Weekday[] = [0, 1, 2, 3, 4, 5, 6];
 
+// The fill colour alone marks a selected day. Mantine's check icon would widen
+// the chip when selected and push the chips after it sideways.
+const WEEKDAY_CHIP_STYLES = {
+  label: { paddingInline: 8 },
+  iconWrapper: { display: "none" },
+};
+
 interface DashboardWeekdayChipsBaseProps {
   disabled?: boolean;
   "aria-label"?: string;
@@ -69,7 +76,7 @@ export function DashboardWeekdayChips(props: DashboardWeekdayChipsProps) {
               value={option.value}
               size="sm"
               disabled={props.disabled}
-              styles={{ label: { paddingInline: 8 } }}
+              styles={WEEKDAY_CHIP_STYLES}
             >
               {option.label}
             </Chip>
@@ -103,7 +110,7 @@ export function DashboardWeekdayChips(props: DashboardWeekdayChipsProps) {
             value={option.value}
             size="sm"
             disabled={props.disabled}
-            styles={{ label: { paddingInline: 8 } }}
+            styles={WEEKDAY_CHIP_STYLES}
           >
             {option.label}
           </Chip>

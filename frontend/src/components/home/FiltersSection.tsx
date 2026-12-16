@@ -22,12 +22,16 @@ import { useSavedLocationsStore } from "@/store/savedLocationsStore";
 
 interface FiltersSectionProps {
   onLocationError?: (reason: HomeLocationErrorReason) => void;
+  onLocationSaved?: () => void;
 }
 
 /**
  * Renders sport and location filters for Home risk calculation.
  */
-export function FiltersSection({ onLocationError }: FiltersSectionProps) {
+export function FiltersSection({
+  onLocationError,
+  onLocationSaved,
+}: FiltersSectionProps) {
   const { t } = useTranslation();
   const [
     isSaveSavedLocationModalOpen,
@@ -123,6 +127,7 @@ export function FiltersSection({ onLocationError }: FiltersSectionProps) {
       <SaveLocationModal
         opened={isSaveSavedLocationModalOpen}
         onClose={closeSaveSavedLocationModal}
+        onSaved={onLocationSaved}
       />
     </SectionCard>
   );

@@ -3,11 +3,21 @@ import {
   createCalculationErrorToast,
   createForecastUpdatedToast,
   createLocationErrorToast,
+  createLocationSavedToast,
   HOME_ERROR_TOAST_DURATION_MS,
   HOME_SUCCESS_TOAST_DURATION_MS,
 } from "@/pages/home/homeToast";
 
 describe("homeToast", () => {
+  it("creates a short success toast after saving a location", () => {
+    expect(createLocationSavedToast(6)).toEqual({
+      id: 6,
+      i18nKey: "home.notifications.locationSaved",
+      variant: "success",
+      durationMs: HOME_SUCCESS_TOAST_DURATION_MS,
+    });
+  });
+
   it("creates a short success toast for refreshed forecasts", () => {
     expect(createForecastUpdatedToast(7)).toEqual({
       id: 7,

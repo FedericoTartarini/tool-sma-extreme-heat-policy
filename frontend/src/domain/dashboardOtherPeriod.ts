@@ -113,13 +113,19 @@ export function isRestorableDashboardOtherPeriodDraft(
 }
 
 /**
- * Builds the initial other-period draft using the browser-local weekday.
+ * Builds the initial other-period draft from the browser-local clock. Once
+ * today's default range has ended, the draft picks tomorrow instead, because
+ * the next occurrence of today's weekday is a week away and past the forecast.
  */
 export function createDefaultDashboardOtherPeriodDraft(
   now = new Date(),
 ): DashboardOtherPeriodDraft {
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const dayOffset =
+    nowMinutes >= DEFAULT_DASHBOARD_OTHER_PERIOD_END_MINUTES ? 1 : 0;
+
   return {
-    weekday: now.getDay() as Weekday,
+    weekday: ((now.getDay() + dayOffset) % 7) as Weekday,
     startMinutes: DEFAULT_DASHBOARD_OTHER_PERIOD_START_MINUTES,
     endMinutes: DEFAULT_DASHBOARD_OTHER_PERIOD_END_MINUTES,
   };

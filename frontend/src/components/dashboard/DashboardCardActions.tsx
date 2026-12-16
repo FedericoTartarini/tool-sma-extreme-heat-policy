@@ -87,22 +87,25 @@ export function DashboardCardActions({
       title={t("dashboard.cards.deleteConfirm.title")}
       centered
       size="lg"
+      closeButtonProps={{ "aria-label": t("common.close") }}
       onClick={stopPropagation}
     >
       <Stack gap={CONTENT_GAP}>
         <Text c="dimmed" fz="sm" lh={RESPONSIVE_STANDARD_TEXT_LINE_HEIGHT}>
           {t("dashboard.cards.deleteConfirm.message")}
         </Text>
+        {/* Small side padding, so "Remove card" fits on a 360 px wide phone. */}
         <Group wrap="nowrap" align="center" gap={CONTENT_GAP}>
           <Button
             variant="default"
             size="md"
+            px="sm"
             flex={1}
             onClick={closeDeleteConfirm}
           >
             {t("dashboard.cards.deleteConfirm.cancel")}
           </Button>
-          <Button size="md" flex={1} onClick={confirmRemove}>
+          <Button size="md" px="sm" flex={1} onClick={confirmRemove}>
             {t("dashboard.cards.deleteConfirm.confirm")}
           </Button>
         </Group>

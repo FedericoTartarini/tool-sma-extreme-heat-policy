@@ -75,6 +75,7 @@ export function DashboardEditScheduleModal({
       title={t("dashboard.cards.editSchedule.title", { title: cardTitle })}
       centered
       size="lg"
+      closeButtonProps={{ "aria-label": t("common.close") }}
     >
       <Stack gap={CONTENT_GAP}>
         <DashboardScheduleFields

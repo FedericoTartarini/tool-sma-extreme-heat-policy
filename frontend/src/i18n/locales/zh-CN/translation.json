@@ -30,6 +30,9 @@
   "app": {
     "title": "运动热应激风险工具"
   },
+  "common": {
+    "close": "关闭"
+  },
   "nav": {
     "home": "首页",
     "about": "关于",
@@ -275,7 +278,8 @@
   },
   "home": {
     "notifications": {
-      "forecastUpdated": "预报已更新"
+      "forecastUpdated": "预报已更新",
+      "locationSaved": "地点已保存"
     },
     "sections": {
       "filters": {
