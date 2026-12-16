@@ -66,6 +66,8 @@ def _build_day(
         humidity_at_min_pct=min_temp_hour.rh if min_temp_hour else None,
         uv_index_max_time_local=_time_label(max_uv_hour),
         avg_wind_speed_ms=sum(wind_values) / len(wind_values) if wind_values else None,
+        cloud_cover_at_max_pct=max_temp_hour.cloud_cover_pct if max_temp_hour else None,
+        cloud_cover_at_min_pct=min_temp_hour.cloud_cover_pct if min_temp_hour else None,
     )
 
 

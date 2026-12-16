@@ -24,7 +24,7 @@ _HOURLY_FIELDS: tuple[str, ...] = (
 )
 
 # Requested for weather details only; never required for hourly risk calculation.
-_OPTIONAL_HOURLY_FIELDS: tuple[str, ...] = ("uv_index",)
+_OPTIONAL_HOURLY_FIELDS: tuple[str, ...] = ("uv_index", "cloud_cover")
 
 _DAILY_FIELDS: tuple[str, ...] = (
     "sunrise",
@@ -69,6 +69,7 @@ class CalendarHourlyWeatherPoint:
     rh: float | None
     v_z1: float | None
     uv_index: float | None
+    cloud_cover_pct: float | None = None
 
 
 @dataclass(frozen=True)
@@ -118,6 +119,13 @@ def _to_wind_speed_or_none(value: Any) -> float | None:
 
     parsed = _to_finite_float_or_none(value)
     return parsed if parsed is not None and parsed >= 0 else None
+
+
+def _to_cloud_cover_or_none(value: Any) -> float | None:
+    """Convert weather-detail cloud cover, treating values outside 0-100 % as missing."""
+
+    parsed = _to_finite_float_or_none(value)
+    return parsed if parsed is not None and 0 <= parsed <= 100 else None
 
 
 def _resolve_provider_timezone(payload: dict[str, Any]) -> tuple[str, ZoneInfo]:
@@ -347,6 +355,11 @@ def _select_calendar_hours(
         "uv_index",
         expected_length=len(timestamps),
     )
+    cloud_cover_values = _extract_optional_hourly_series(
+        payload,
+        "cloud_cover",
+        expected_length=len(timestamps),
+    )
 
     return sorted(
         (
@@ -356,6 +369,7 @@ def _select_calendar_hours(
                 rh=_to_finite_float_or_none(series_data["relative_humidity_2m"][idx]),
                 v_z1=_to_wind_speed_or_none(series_data["wind_speed_10m"][idx]),
                 uv_index=_to_finite_float_or_none(uv_index_values[idx]),
+                cloud_cover_pct=_to_cloud_cover_or_none(cloud_cover_values[idx]),
             )
             for idx, timestamp in enumerate(timestamps)
         ),

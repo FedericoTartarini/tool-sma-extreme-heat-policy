@@ -32,6 +32,7 @@ def _hourly_payload(
     wind: list[float | None],
     radiation: list[float | None],
     uv: list[float | None] | None = None,
+    cloud: list[float | int | str | None] | None = None,
     timezone_name: str = "UTC",
     units_override: dict[str, str] | None = None,
 ) -> dict:
@@ -43,6 +44,7 @@ def _hourly_payload(
         "wind_speed_10m": "m/s",
         "direct_normal_irradiance": "W/m²",
         "uv_index": "",
+        "cloud_cover": "%",
     }
     if units_override:
         units.update(units_override)
@@ -80,6 +82,7 @@ def _hourly_payload(
             "wind_speed_10m": wind,
             "direct_normal_irradiance": radiation,
             "uv_index": uv if uv is not None else [0.0] * len(times),
+            "cloud_cover": cloud if cloud is not None else [0.0] * len(times),
         },
         **daily,
     }
@@ -292,7 +295,8 @@ async def test_fetch_weather_forecast_returns_hourly_points_from_now_minus_1h() 
 
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.url.params["hourly"] == (
-            "temperature_2m,relative_humidity_2m,wind_speed_10m,direct_normal_irradiance,uv_index"
+            "temperature_2m,relative_humidity_2m,wind_speed_10m,direct_normal_irradiance,uv_index,"
+            "cloud_cover"
         )
         assert request.url.params["daily"] == (
             "sunrise,sunset,precipitation_probability_max,precipitation_sum"
@@ -1195,3 +1199,85 @@ async def test_fetch_weather_forecast_rejects_non_object_json_body(body: bytes) 
         raise AssertionError("Expected WeatherProviderError for non-object JSON body")
     finally:
         await mock_client.aclose()
+
+
+async def test_fetch_weather_forecast_parses_calendar_hour_cloud_cover() -> None:
+    """Cloud cover outside 0-100 % or non-numeric is missing; valid hours are kept."""
+
+    now = datetime.now(tz=UTC).replace(minute=0, second=0, microsecond=0)
+    times = [now + timedelta(hours=offset) for offset in range(5)]
+    payload = _hourly_payload(
+        times=times,
+        tdb=[28.0] * 5,
+        rh=[40.0] * 5,
+        wind=[2.0] * 5,
+        radiation=[500.0] * 5,
+        cloud=[0, 100, 55.5, 120.0, "NaN"],
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(status_code=200, json=payload)
+
+    client, mock_client = _build_client(handler)
+
+    weather = await client.fetch_weather_forecast(
+        latitude=-33.847,
+        longitude=151.067,
+        timezone_name="UTC",
+    )
+    await mock_client.aclose()
+
+    assert [hour.cloud_cover_pct for hour in weather.calendar_hours] == [
+        0.0,
+        100.0,
+        55.5,
+        None,
+        None,
+    ]
+
+
+@pytest.mark.parametrize(
+    "mutate_payload",
+    [
+        pytest.param(lambda payload: payload["hourly"].pop("cloud_cover"), id="series-missing"),
+        pytest.param(
+            lambda payload: payload["hourly"].__setitem__("cloud_cover", [1.0, 2.0]),
+            id="series-misaligned",
+        ),
+    ],
+)
+async def test_fetch_weather_forecast_keeps_risk_points_when_cloud_cover_is_unusable(
+    mutate_payload,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Cloud cover only feeds weather details, so it must never fail the hourly risk path."""
+
+    now = datetime.now(tz=UTC).replace(minute=0, second=0, microsecond=0)
+    payload = _hourly_payload(
+        times=[now],
+        tdb=[31.0],
+        rh=[62.0],
+        wind=[1.5],
+        radiation=[720.0],
+        uv=[8.5],
+        cloud=[40.0],
+    )
+    mutate_payload(payload)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(status_code=200, json=payload)
+
+    client, mock_client = _build_client(handler)
+
+    weather = await client.fetch_weather_forecast(
+        latitude=-33.847,
+        longitude=151.067,
+        timezone_name="UTC",
+    )
+    await mock_client.aclose()
+
+    assert len(weather.points) == 1
+    [hour] = weather.calendar_hours
+    assert hour.cloud_cover_pct is None
+    assert hour.uv_index == pytest.approx(8.5)
+    assert "hourly.cloud_cover" in caplog.text

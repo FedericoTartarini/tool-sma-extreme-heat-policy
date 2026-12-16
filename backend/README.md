@@ -189,7 +189,9 @@ Example response:
       "humidity_at_max_pct": 48.0,
       "humidity_at_min_pct": 88.0,
       "uv_index_max_time_local": "13:00",
-      "avg_wind_speed_ms": 2.1
+      "avg_wind_speed_ms": 2.1,
+      "cloud_cover_at_max_pct": 45.0,
+      "cloud_cover_at_min_pct": 90.0
     }
   ]
 }
@@ -203,6 +205,7 @@ Example response:
    - `wind_speed_10m`
    - `direct_normal_irradiance`
    - `uv_index` (optional, weather details only)
+   - `cloud_cover` (optional, weather details only)
    - and daily:
    - `sunrise`
    - `sunset`
@@ -213,9 +216,9 @@ Example response:
 2. Validate provider units at runtime:
    - hourly: `temperature_2m: °C`, `relative_humidity_2m: %`, `wind_speed_10m: m/s`, `direct_normal_irradiance: W/m²`
    - daily: `precipitation_probability_max: %`, `precipitation_sum: mm`
-   - hourly `uv_index` is not unit-validated or required: a missing or misaligned
-     series is logged at warning level and only clears the UV fields in
-     `daily_weather`.
+   - hourly `uv_index` and `cloud_cover` are not unit-validated or required: a
+     missing or misaligned series is logged at warning level and only clears
+     the UV fields or the two cloud cover fields in `daily_weather`.
    - daily provider data is non-fatal; hourly-derived details and hourly risk
      calculation continue unchanged. Provider fields feed outputs as
      `sunrise` → `sunrise_local`, `sunset` → `sunset_local`,
@@ -243,6 +246,11 @@ Example response:
      the average at the risk model's 1.1 m height, converted from
      `wind_speed_10m` the same way as the risk input. Negative provider wind
      speeds are treated as invalid and left out of the average.
+     `cloud_cover_at_max_pct` and `cloud_cover_at_min_pct` are the hourly
+     `cloud_cover` (total cloud cover, %) at the hour of `max_temp_c` and
+     `min_temp_c`, the same hours as the humidity fields. Each is `null` when
+     its hour has no valid value: non-numeric, non-finite or outside 0-100.
+     Other hours never stand in for it.
    - When multiple hours share the same max/min temperature or max UV index,
      the earliest local hour that day is used for the reported time.
 3. Resolve the IANA timezone from `latitude` and `longitude`, then require the

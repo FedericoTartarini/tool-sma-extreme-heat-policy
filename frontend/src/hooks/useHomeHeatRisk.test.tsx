@@ -90,6 +90,8 @@ const API_RESPONSE: HeatRiskApiResponse = {
       humidity_at_min_pct: 49,
       uv_index_max_time_local: "13:00",
       avg_wind_speed_ms: 2.8,
+      cloud_cover_at_max_pct: 45,
+      cloud_cover_at_min_pct: 90,
     },
     {
       date: "2026-03-10",
@@ -152,6 +154,8 @@ describe("useHomeHeatRisk", () => {
       cumulativeRainfallMm: 3.2,
       sunriseLocal: "06:30",
       sunsetLocal: "19:45",
+      cloudCoverAtMaxPct: 45,
+      cloudCoverAtMinPct: 90,
     });
     expect(result?.forecast[1]?.weatherDetails).toEqual({
       maxTempC: 27.5,
@@ -167,6 +171,8 @@ describe("useHomeHeatRisk", () => {
       cumulativeRainfallMm: null,
       sunriseLocal: null,
       sunsetLocal: null,
+      cloudCoverAtMaxPct: null,
+      cloudCoverAtMinPct: null,
     });
   });
 });

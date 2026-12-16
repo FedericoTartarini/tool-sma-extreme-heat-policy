@@ -18,7 +18,7 @@ interface WeatherDetailsCategorySectionProps {
 }
 
 /**
- * Renders one weather category title and its metrics grid.
+ * Renders one weather category, with its title when it has one, and its metrics grid.
  */
 export function WeatherDetailsCategorySection({
   group,
@@ -31,7 +31,9 @@ export function WeatherDetailsCategorySection({
 
   return (
     <Stack gap={WEATHER_DETAILS_GRID_SPACING}>
-      <Text {...WEATHER_DETAILS_TITLE}>{t(group.titleKey)}</Text>
+      {group.titleKey ? (
+        <Text {...WEATHER_DETAILS_TITLE}>{t(group.titleKey)}</Text>
+      ) : null}
       {temperatureGroups.length > 0 ? (
         <SimpleGrid cols={2} spacing={WEATHER_DETAILS_GRID_SPACING}>
           {temperatureGroups.map((temperatureGroup) => (

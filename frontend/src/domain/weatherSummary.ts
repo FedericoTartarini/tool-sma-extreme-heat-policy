@@ -12,6 +12,8 @@ export interface DayWeatherDetails {
   precipProbMaxPct?: number | null;
   sunriseLocal?: string | null;
   sunsetLocal?: string | null;
+  cloudCoverAtMaxPct?: number | null;
+  cloudCoverAtMinPct?: number | null;
 }
 
 export type DayWeatherMetricField = keyof DayWeatherDetails;

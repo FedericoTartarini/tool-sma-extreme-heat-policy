@@ -194,6 +194,8 @@ describe("toForecastDays", () => {
           humidity_at_min_pct: 49,
           uv_index_max_time_local: "13:00",
           avg_wind_speed_ms: 2.8,
+          cloud_cover_at_max_pct: 62,
+          cloud_cover_at_min_pct: 85,
         },
       ],
     );
@@ -212,6 +214,8 @@ describe("toForecastDays", () => {
       cumulativeRainfallMm: 3.2,
       sunriseLocal: "06:12",
       sunsetLocal: "18:48",
+      cloudCoverAtMaxPct: 62,
+      cloudCoverAtMinPct: 85,
     });
   });
 

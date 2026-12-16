@@ -92,6 +92,8 @@ function toDayWeatherDetails(
     precipProbMaxPct: summary.precip_prob_max_pct ?? null,
     sunriseLocal: summary.sunrise_local ?? null,
     sunsetLocal: summary.sunset_local ?? null,
+    cloudCoverAtMaxPct: summary.cloud_cover_at_max_pct ?? null,
+    cloudCoverAtMinPct: summary.cloud_cover_at_min_pct ?? null,
   };
 }
 

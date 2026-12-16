@@ -322,7 +322,6 @@
           "unavailable": "—",
           "unavailableForDay": "Weather details unavailable for this day",
           "groups": {
-            "temperatureHumidity": "Temperature & humidity",
             "wind": "Wind",
             "uv": "UV",
             "precipitation": "Precipitation",
@@ -333,8 +332,10 @@
           "metrics": {
             "maxTempC": "Max temp",
             "minTempC": "Min temp",
-            "humidityAtMaxPct": "Humidity @ max",
-            "humidityAtMinPct": "Humidity @ min",
+            "humidityAtMaxPct": "Humidity",
+            "humidityAtMinPct": "Humidity",
+            "cloudCoverAtMaxPct": "Cloud cover",
+            "cloudCoverAtMinPct": "Cloud cover",
             "avgWindSpeedMs": "Avg wind speed",
             "uvIndexMax": "Max UV index",
             "cumulativeRainfallMm": "Daily total",
