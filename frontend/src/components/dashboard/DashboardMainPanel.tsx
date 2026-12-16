@@ -86,6 +86,7 @@ export function DashboardMainPanel({ onAddError }: DashboardMainPanelProps) {
         title={t("dashboard.addLocation.modalTitle")}
         centered
         size="lg"
+        closeButtonProps={{ "aria-label": t("common.close") }}
       >
         <Stack gap={CONTENT_GAP}>
           <LocationSuggestField

@@ -30,6 +30,9 @@
   "app": {
     "title": "Sports Heat Tool"
   },
+  "common": {
+    "close": "Close"
+  },
   "nav": {
     "home": "Home",
     "about": "About",
@@ -275,7 +278,8 @@
   },
   "home": {
     "notifications": {
-      "forecastUpdated": "Forecast updated"
+      "forecastUpdated": "Forecast updated",
+      "locationSaved": "Location saved"
     },
     "sections": {
       "filters": {

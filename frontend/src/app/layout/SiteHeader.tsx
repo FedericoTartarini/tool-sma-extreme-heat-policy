@@ -89,10 +89,13 @@ export function SiteHeader() {
               component={Link}
               to="/"
               onClick={close}
+              // On narrow phones the logo column is narrower than the logo, so
+              // the logo shrinks to its column instead of running under the title.
               style={{
                 justifySelf: "start",
                 display: "inline-flex",
                 alignItems: "center",
+                maxWidth: "100%",
               }}
             >
               <Image
@@ -102,6 +105,7 @@ export function SiteHeader() {
                 alt={t("nav.logoAlt")}
                 h={headerLogo.renderedHeight}
                 w="auto"
+                maw="100%"
                 fit="contain"
               />
             </Anchor>
@@ -136,6 +140,7 @@ export function SiteHeader() {
         padding="md"
         position="right"
         size={isMobile ? NAV_DRAWER_SIZE_MOBILE : NAV_DRAWER_SIZE_DESKTOP}
+        closeButtonProps={{ "aria-label": t("common.close") }}
       >
         <Stack gap="sm">
           {navItems.map((item) => renderNavButton(item, close))}

@@ -17,7 +17,7 @@ import {
 } from "@/config/uiTypography";
 import { BRANDING_ASSETS } from "@/domain/brandingAssets";
 
-const APP_VERSION = "1.2.2";
+const APP_VERSION = "1.3.0";
 const COPYRIGHT_YEAR = 2025;
 const REVIEW_YEAR = 2025;
 const OPEN_METEO_URL = "https://open-meteo.com/";

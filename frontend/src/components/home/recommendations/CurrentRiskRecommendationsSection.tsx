@@ -89,6 +89,7 @@ export function CurrentRiskRecommendationsSection() {
         xOffset={isMobile ? mobileModalOffset : undefined}
         yOffset={isMobile ? mobileModalOffset : undefined}
         size="lg"
+        closeButtonProps={{ "aria-label": t("common.close") }}
       >
         <RecommendationLevelDetails
           content={content}

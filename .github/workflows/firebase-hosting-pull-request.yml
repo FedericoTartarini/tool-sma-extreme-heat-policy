@@ -48,16 +48,19 @@ jobs:
 
       # The production Mapbox token only allows the production URLs, so previews
       # use a separate token that allows web.app (see frontend/README.md).
+      # Previews call the dev backend, which Cloud Build deploys from
+      # `development`, so a release preview shows backend changes that the
+      # production backend gets only after the merge into `main`.
       - name: Check and build frontend
         working-directory: frontend
         env:
-          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL_PREVIEW }}
           VITE_MAPBOX_ACCESS_TOKEN: ${{ vars.VITE_MAPBOX_ACCESS_TOKEN_PREVIEW }}
         # An unset repository variable is an empty string, and the build still
         # passes, so check before building.
         run: |
           if [ -z "$VITE_API_BASE_URL" ] || [ -z "$VITE_MAPBOX_ACCESS_TOKEN" ]; then
-            echo "::error::Repository variable VITE_API_BASE_URL or VITE_MAPBOX_ACCESS_TOKEN_PREVIEW is empty."
+            echo "::error::Repository variable VITE_API_BASE_URL_PREVIEW or VITE_MAPBOX_ACCESS_TOKEN_PREVIEW is empty."
             exit 1
           fi
           pnpm run ci

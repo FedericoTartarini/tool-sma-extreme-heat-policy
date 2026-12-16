@@ -151,6 +151,29 @@ describe("dashboard schedule fields", () => {
     expect(onEndMinutesChange).toHaveBeenCalledWith(1440);
   });
 
+  it("disables end times at or before the chosen start", () => {
+    render({ startMinutes: 960 });
+
+    const input = host.querySelector<HTMLInputElement>(
+      'input[aria-label="End time"]',
+    );
+    act(() => input!.click());
+    const options = Array.from(
+      document
+        .getElementById(input!.getAttribute("aria-controls")!)!
+        .querySelectorAll<HTMLElement>('[role="option"]'),
+    );
+    const isDisabled = (label: string) =>
+      options
+        .find((option) => option.textContent === label)
+        ?.hasAttribute("data-combobox-disabled");
+
+    expect(isDisabled("3:00 pm")).toBe(true);
+    expect(isDisabled("4:00 pm")).toBe(true);
+    expect(isDisabled("5:00 pm")).toBe(false);
+    expect(isDisabled("Midnight (next day)")).toBe(false);
+  });
+
   it("does not render clear buttons in the time selectors", () => {
     render({ startMinutes: 540, endMinutes: 660 });
 

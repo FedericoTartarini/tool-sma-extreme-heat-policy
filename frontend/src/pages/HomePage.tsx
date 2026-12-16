@@ -20,6 +20,7 @@ import {
   createCalculationErrorToast,
   createForecastUpdatedToast,
   createLocationErrorToast,
+  createLocationSavedToast,
   type HomeToastEvent,
 } from "@/pages/home/homeToast";
 import { useHomeBootstrap } from "@/pages/home/useHomeBootstrap";
@@ -67,6 +68,9 @@ export function HomePage() {
     },
     [publishToast],
   );
+  const handleLocationSaved = useCallback(() => {
+    publishToast(createLocationSavedToast);
+  }, [publishToast]);
   const runScheduledRefresh = useEffectEvent(async () => refresh());
 
   useEffect(() => {
@@ -113,7 +117,10 @@ export function HomePage() {
   return (
     <>
       <Stack gap={SECTION_STACK_GAP}>
-        <FiltersSection onLocationError={handleLocationError} />
+        <FiltersSection
+          onLocationError={handleLocationError}
+          onLocationSaved={handleLocationSaved}
+        />
         <CurrentRiskSection />
         <CurrentRiskRecommendationsSection />
         <ForecastSection />

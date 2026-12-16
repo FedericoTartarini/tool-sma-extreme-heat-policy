@@ -225,14 +225,18 @@ Pull requests into `main` from this repository get a preview.
 the same way, deploys it to the preview channel `pr<number>`, and posts the
 channel URL on the pull request. A channel expires 30 days after its last
 deploy. A pull request whose base is changed to `main` gets its first preview
-on its next push, or when it is closed and reopened. The backend's
-`CORS_ORIGIN_REGEX` on Cloud Run allows the preview channel origins.
+on its next push, or when it is closed and reopened. Previews call the dev
+backend, which Cloud Build deploys from `development`, so a release preview
+shows backend changes before they reach production. `CORS_ORIGIN_REGEX` on both
+Cloud Run services allows the preview channel origins.
 
 Both workflows read GitHub repository variables (Settings → Secrets and
 variables → Actions → Variables) and pass them to the build as the `.env`
-names. All three are required:
+names. All four are required:
 
-- `VITE_API_BASE_URL`: the production backend URL, used by both workflows.
+- `VITE_API_BASE_URL`: the production backend URL, used by the merge workflow.
+- `VITE_API_BASE_URL_PREVIEW`: the dev backend URL, used by the pull request
+  workflow.
 - `VITE_MAPBOX_ACCESS_TOKEN_PRODUCTION`: the Mapbox token "SMA frontend prod",
   used by the merge workflow. Its URL restrictions allow only the production
   URLs.

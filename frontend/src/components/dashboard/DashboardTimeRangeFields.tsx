@@ -8,6 +8,11 @@ import { formatMinutesOfDay } from "@/lib/scheduleFormat";
 const MINUTES_PER_HOUR = 60;
 const MINUTES_PER_DAY = 1440;
 
+// The narrowest box that still shows "12:00 pm" in full. When the row is too
+// narrow for two such boxes, as on a 360 px wide phone, the end time wraps
+// below the start time instead of being cut off.
+const TIME_SELECT_MIN_WIDTH = 124;
+
 interface DashboardTimeRangeFieldsProps {
   startMinutes: number | null;
   endMinutes: number | null;
@@ -34,24 +39,31 @@ export function DashboardTimeRangeFields({
       })),
     [locale],
   );
+  // End times at or before the start are shown but disabled, because overnight
+  // windows are not supported.
   const endTimeOptions = useMemo(
-    () => [
-      ...startTimeOptions.slice(1),
-      {
-        value: String(MINUTES_PER_DAY),
-        label: t("dashboard.addLocation.midnight"),
-      },
-    ],
-    [startTimeOptions, t],
+    () =>
+      [
+        ...startTimeOptions.slice(1),
+        {
+          value: String(MINUTES_PER_DAY),
+          label: t("dashboard.addLocation.midnight"),
+        },
+      ].map((option) => ({
+        ...option,
+        disabled: startMinutes !== null && Number(option.value) <= startMinutes,
+      })),
+    [startMinutes, startTimeOptions, t],
   );
 
   return (
-    <Group flex={1} wrap="nowrap" gap={COMPACT_GAP}>
+    <Group flex={1} wrap="wrap" gap={COMPACT_GAP}>
       <Select
         flex={1}
         aria-label={t("dashboard.addLocation.startTime")}
         placeholder={t("dashboard.addLocation.startTime")}
         size="md"
+        miw={TIME_SELECT_MIN_WIDTH}
         data={startTimeOptions}
         value={startMinutes === null ? null : String(startMinutes)}
         onChange={(value) =>
@@ -64,6 +76,7 @@ export function DashboardTimeRangeFields({
         aria-label={t("dashboard.addLocation.endTime")}
         placeholder={t("dashboard.addLocation.endTime")}
         size="md"
+        miw={TIME_SELECT_MIN_WIDTH}
         data={endTimeOptions}
         value={endMinutes === null ? null : String(endMinutes)}
         onChange={(value) =>
