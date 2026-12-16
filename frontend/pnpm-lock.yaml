@@ -52,8 +52,8 @@ importers:
         specifier: ^9.39.1
         version: 9.39.2
       '@types/node':
-        specifier: ^24.10.1
-        version: 24.10.12
+        specifier: ^26.6.12
+        version: 26.6.12
       '@types/react':
         specifier: ^19.2.7
         version: 19.2.13
@@ -62,7 +62,7 @@ importers:
         version: 19.2.3(@types/react@19.2.13)
       '@vitejs/plugin-react':
         specifier: ^5.1.1
-        version: 5.1.4(vite@7.3.8(@types/node@24.10.12))
+        version: 5.1.4(vite@7.3.8(@types/node@26.6.12))
       eslint:
         specifier: ^9.39.1
         version: 9.39.2
@@ -89,10 +89,10 @@ importers:
         version: 8.74.0(eslint@9.39.2)(typescript@5.9.3)
       vite:
         specifier: ^7.3.8
-        version: 7.3.8(@types/node@24.10.12)
+        version: 7.3.8(@types/node@26.6.12)
       vitest:
         specifier: 4.1.12
-        version: 4.1.12(@types/node@24.10.12)(jsdom@26.1.0)(vite@7.3.8(@types/node@24.10.12))
+        version: 4.1.12(@types/node@26.6.12)(jsdom@26.1.0)(vite@7.3.8(@types/node@26.6.12))
 
 packages:
 
@@ -748,8 +748,8 @@ packages:
   '@types/json-schema@7.0.15':
     resolution: {integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==}
 
-  '@types/node@24.10.12':
-    resolution: {integrity: sha512-68e+T28EbdmLSTkPgs3+UacC6rzmqrcWFPQs1C8mwJhI/r5Uxr0yEuQotczNRROd1gq30NGxee+fo0rSIxpyAw==}
+  '@types/node@26.6.12':
+    resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
 
   '@types/react-dom@19.2.3':
     resolution: {integrity: sha512-jp2L/eY6fn+KgVVQAOqYItbF0VY/YApe5Mz2F0aykSO8gx31bYCZyvSeYxCHKvzHG5eZjc+zyaS5BrBWya2+kQ==}
@@ -1632,8 +1632,8 @@ packages:
     engines: {node: '>=14.17'}
     hasBin: true
 
-  undici-types@7.16.0:
-    resolution: {integrity: sha512-Zz+aZWSj8LE6zoxD+xrjh4VfkIG8Ya6LvYkZqtUQGJPZjYl53ypCaUwWqo7eI0x66KBGeRo+mlBEkMSeSZ38Nw==}
+  undici-types@8.9.0:
+    resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
   update-browserslist-db@1.4.0:
     resolution: {integrity: sha512-WPJuOnjI9FWDct4fB+ej4Mz8opLaw5CDcZ2t44tFZ0vIQVYWzBhWR3mkixuUj/A7+vY4V9+ApOZ2YYLwdgq46w==}
@@ -2425,9 +2425,9 @@ snapshots:
 
   '@types/json-schema@7.0.15': {}
 
-  '@types/node@24.10.12':
+  '@types/node@26.6.12':
     dependencies:
-      undici-types: 7.16.0
+      undici-types: 8.9.0
 
   '@types/react-dom@19.2.3(@types/react@19.2.13)':
     dependencies:
@@ -2536,7 +2536,7 @@ snapshots:
       '@typescript-eslint/types': 8.74.0
       eslint-visitor-keys: 5.0.1
 
-  '@vitejs/plugin-react@5.1.4(vite@7.3.8(@types/node@24.10.12))':
+  '@vitejs/plugin-react@5.1.4(vite@7.3.8(@types/node@26.6.12))':
     dependencies:
       '@babel/core': 7.29.17
       '@babel/plugin-transform-react-jsx-self': 7.27.1(@babel/core@7.29.17)
@@ -2544,7 +2544,7 @@ snapshots:
       '@rolldown/pluginutils': 1.0.0-rc.3
       '@types/babel__core': 7.20.5
       react-refresh: 0.18.0
-      vite: 7.3.8(@types/node@24.10.12)
+      vite: 7.3.8(@types/node@26.6.12)
     transitivePeerDependencies:
       - supports-color
 
@@ -2557,13 +2557,13 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.1
 
-  '@vitest/mocker@4.1.12(vite@7.3.8(@types/node@24.10.12))':
+  '@vitest/mocker@4.1.12(vite@7.3.8(@types/node@26.6.12))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 7.3.8(@types/node@24.10.12)
+      vite: 7.3.8(@types/node@26.6.12)
 
   '@vitest/pretty-format@4.1.12':
     dependencies:
@@ -3331,7 +3331,7 @@ snapshots:
 
   typescript@5.9.3: {}
 
-  undici-types@7.16.0: {}
+  undici-types@8.9.0: {}
 
   update-browserslist-db@1.4.0(browserslist@4.29.6):
     dependencies:
@@ -3385,7 +3385,7 @@ snapshots:
     dependencies:
       react: 19.2.4
 
-  vite@7.3.8(@types/node@24.10.12):
+  vite@7.3.8(@types/node@26.6.12):
     dependencies:
       esbuild: 0.28.2
       fdir: 6.5.0(picomatch@4.0.7)
@@ -3394,13 +3394,13 @@ snapshots:
       rollup: 4.70.0
       tinyglobby: 0.2.15
     optionalDependencies:
-      '@types/node': 24.10.12
+      '@types/node': 26.6.12
       fsevents: 2.3.3
 
-  vitest@4.1.12(@types/node@24.10.12)(jsdom@26.1.0)(vite@7.3.8(@types/node@24.10.12)):
+  vitest@4.1.12(@types/node@26.6.12)(jsdom@26.1.0)(vite@7.3.8(@types/node@26.6.12)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@24.10.12))
+      '@vitest/mocker': 4.1.12(vite@7.3.8(@types/node@26.6.12))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -3417,10 +3417,10 @@ snapshots:
       tinyexec: 1.5.1
       tinyglobby: 0.2.15
       tinyrainbow: 3.2.1
-      vite: 7.3.8(@types/node@24.10.12)
+      vite: 7.3.8(@types/node@26.6.12)
       why-is-node-running: 2.3.0
     optionalDependencies:
-      '@types/node': 24.10.12
+      '@types/node': 26.6.12
       jsdom: 26.1.0
     transitivePeerDependencies:
       - msw

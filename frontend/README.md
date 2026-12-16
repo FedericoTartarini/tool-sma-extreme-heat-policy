@@ -18,7 +18,7 @@ Based on:
 
 ## Requirements
 
-- Node.js 24 LTS
+- Node.js 26 LTS
 - pnpm 11.5.2 via Corepack
 
 The frontend Node.js and pnpm versions are set in `package.json` and pinned in
@@ -27,7 +27,7 @@ The frontend Node.js and pnpm versions are set in `package.json` and pinned in
 
 ## Setup
 
-1. Select Node 24: `nvm install 24 && nvm use 24`
+1. Select Node 26: `nvm install 26 && nvm use 26`
 2. Enable Corepack: `corepack enable`
 3. Install deps: `pnpm install`
 4. Create local env file: `cp .env.example .env.local`
