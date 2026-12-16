@@ -83,7 +83,6 @@ function toDayWeatherDetails(
     minTempC: summary.min_temp_c ?? null,
     humidityAtMaxPct: summary.humidity_at_max_pct ?? null,
     humidityAtMinPct: summary.humidity_at_min_pct ?? null,
-    avgWindSpeedMs: summary.avg_wind_speed_ms ?? null,
     maxTempTimeLocal: summary.max_temp_time_local ?? null,
     minTempTimeLocal: summary.min_temp_time_local ?? null,
     uvIndexMax: summary.uv_index_max ?? null,
@@ -94,6 +93,10 @@ function toDayWeatherDetails(
     sunsetLocal: summary.sunset_local ?? null,
     cloudCoverAtMaxPct: summary.cloud_cover_at_max_pct ?? null,
     cloudCoverAtMinPct: summary.cloud_cover_at_min_pct ?? null,
+    windAtMaxMs: summary.wind_at_max_ms ?? null,
+    windAtMinMs: summary.wind_at_min_ms ?? null,
+    windCategoryAtMax: summary.wind_category_at_max ?? null,
+    windCategoryAtMin: summary.wind_category_at_min ?? null,
   };
 }
 

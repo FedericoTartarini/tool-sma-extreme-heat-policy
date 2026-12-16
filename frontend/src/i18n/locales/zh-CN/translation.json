@@ -321,32 +321,41 @@
           "fullCalendarDayNote": "（整个日历日）",
           "unavailable": "—",
           "unavailableForDay": "当天天气详情不可用",
-          "groups": {
-            "wind": "风",
-            "uv": "紫外线",
-            "precipitation": "降水",
-            "daylight": "日照"
-          },
           "valueAtTime": "{{value}} @ {{time}}",
           "labelValue": "{{label}}：{{value}}",
-          "metrics": {
-            "maxTempC": "最高温度",
-            "minTempC": "最低温度",
-            "humidityAtMaxPct": "湿度",
-            "humidityAtMinPct": "湿度",
-            "cloudCoverAtMaxPct": "云量",
-            "cloudCoverAtMinPct": "云量",
-            "avgWindSpeedMs": "平均风速",
-            "uvIndexMax": "最大紫外线指数",
-            "cumulativeRainfallMm": "全天总量",
-            "precipProbMaxPct": "最高降水概率",
-            "sunriseLocal": "日出",
-            "sunsetLocal": "日落"
+          "conditions": {
+            "caption": "最低温度和最高温度时段的天气",
+            "columns": {
+              "atMinTemp": "最低温度",
+              "atMaxTemp": "最高温度"
+            },
+            "columnTime": "{{time}}",
+            "rows": {
+              "temperature": "温度",
+              "humidity": "湿度",
+              "cloudCover": "云量",
+              "wind": "风"
+            }
+          },
+          "windCategories": {
+            "calm": "无风",
+            "light": "轻风",
+            "moderate": "和风",
+            "fresh": "清劲风",
+            "strong": "强风"
+          },
+          "items": {
+            "uv": "最大紫外线指数",
+            "rain": "降雨",
+            "rainTotal": "全天总量",
+            "sunrise": "日出",
+            "sunset": "日落"
           },
           "units": {
             "celsius": "{{value}}°C",
             "percent": "{{value}}%",
-            "metersPerSecond": "{{value}} m/s",
+            "percentChance": "{{value}}% 概率",
+            "kilometersPerHour": "{{value}} km/h",
             "millimeters": "{{value}} mm"
           }
         }

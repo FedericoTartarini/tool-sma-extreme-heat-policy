@@ -6,6 +6,7 @@ import {
   isHeatRiskProfile,
   type HeatRiskProfile,
 } from "@/domain/heatRiskProfile";
+import { isWindCategory, type WindCategory } from "@/domain/weatherSummary";
 import { parseOffsetIsoDateTime } from "@/lib/offsetIsoDateTime";
 
 export interface HeatRiskRequest {
@@ -64,9 +65,12 @@ export interface DailyWeatherApiSummary {
   humidity_at_max_pct?: number | null;
   humidity_at_min_pct?: number | null;
   uv_index_max_time_local?: string | null;
-  avg_wind_speed_ms?: number | null;
   cloud_cover_at_max_pct?: number | null;
   cloud_cover_at_min_pct?: number | null;
+  wind_at_max_ms?: number | null;
+  wind_at_min_ms?: number | null;
+  wind_category_at_max?: WindCategory | null;
+  wind_category_at_min?: WindCategory | null;
 }
 
 export interface HeatRiskApiResponse {
@@ -200,9 +204,12 @@ const DAILY_WEATHER_FIELD_VALIDATORS = {
   humidity_at_max_pct: isFiniteNumber,
   humidity_at_min_pct: isFiniteNumber,
   uv_index_max_time_local: isLocalTimeLabel,
-  avg_wind_speed_ms: isFiniteNumber,
   cloud_cover_at_max_pct: isFiniteNumber,
   cloud_cover_at_min_pct: isFiniteNumber,
+  wind_at_max_ms: isFiniteNumber,
+  wind_at_min_ms: isFiniteNumber,
+  wind_category_at_max: isWindCategory,
+  wind_category_at_min: isWindCategory,
 } satisfies {
   [Field in Exclude<keyof DailyWeatherApiSummary, "date">]: (
     value: unknown,

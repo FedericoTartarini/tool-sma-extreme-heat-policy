@@ -321,32 +321,41 @@
           "fullCalendarDayNote": "(Full calendar day)",
           "unavailable": "—",
           "unavailableForDay": "Weather details unavailable for this day",
-          "groups": {
-            "wind": "Wind",
-            "uv": "UV",
-            "precipitation": "Precipitation",
-            "daylight": "Daylight"
-          },
           "valueAtTime": "{{value}} @ {{time}}",
           "labelValue": "{{label}}: {{value}}",
-          "metrics": {
-            "maxTempC": "Max temp",
-            "minTempC": "Min temp",
-            "humidityAtMaxPct": "Humidity",
-            "humidityAtMinPct": "Humidity",
-            "cloudCoverAtMaxPct": "Cloud cover",
-            "cloudCoverAtMinPct": "Cloud cover",
-            "avgWindSpeedMs": "Avg wind speed",
-            "uvIndexMax": "Max UV index",
-            "cumulativeRainfallMm": "Daily total",
-            "precipProbMaxPct": "Max precip prob",
-            "sunriseLocal": "Sunrise",
-            "sunsetLocal": "Sunset"
+          "conditions": {
+            "caption": "Weather at the hours of the lowest and highest temperature",
+            "columns": {
+              "atMinTemp": "Min temp",
+              "atMaxTemp": "Max temp"
+            },
+            "columnTime": "at {{time}}",
+            "rows": {
+              "temperature": "Temperature",
+              "humidity": "Humidity",
+              "cloudCover": "Cloud cover",
+              "wind": "Wind"
+            }
+          },
+          "windCategories": {
+            "calm": "Calm",
+            "light": "Light",
+            "moderate": "Moderate",
+            "fresh": "Fresh",
+            "strong": "Strong"
+          },
+          "items": {
+            "uv": "Max UV index",
+            "rain": "Rain",
+            "rainTotal": "Total",
+            "sunrise": "Sunrise",
+            "sunset": "Sunset"
           },
           "units": {
             "celsius": "{{value}}°C",
             "percent": "{{value}}%",
-            "metersPerSecond": "{{value}} m/s",
+            "percentChance": "{{value}}% chance",
+            "kilometersPerHour": "{{value}} km/h",
             "millimeters": "{{value}} mm"
           }
         }

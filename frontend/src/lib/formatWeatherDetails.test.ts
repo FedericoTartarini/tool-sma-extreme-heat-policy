@@ -5,6 +5,7 @@ import type { DayWeatherDetails } from "@/domain/weatherSummary";
 import enTranslations from "@/i18n/locales/en/translation.json";
 import zhTranslations from "@/i18n/locales/zh-CN/translation.json";
 import {
+  formatWeatherColumnTime,
   formatWeatherMetricValue,
   formatWeatherValueAtTime,
 } from "@/lib/formatWeatherDetails";
@@ -48,7 +49,7 @@ const BASE_DETAILS: DayWeatherDetails = {
   minTempC: 16.9,
   humidityAtMaxPct: 22,
   humidityAtMinPct: 49,
-  avgWindSpeedMs: 2.8,
+  windAtMaxMs: 2.8,
   maxTempTimeLocal: "14:00",
 };
 
@@ -73,11 +74,19 @@ describe("formatWeatherMetricValue", () => {
     expect(
       formatWeatherMetricValue(
         BASE_DETAILS,
-        getWeatherMetricDefinition("avgWindSpeedMs"),
+        getWeatherMetricDefinition("windAtMaxMs"),
         t,
         LOCALE,
       ),
-    ).toBe("2.8 m/s");
+    ).toBe("10 km/h");
+    expect(
+      formatWeatherMetricValue(
+        { ...BASE_DETAILS, precipProbMaxPct: 20 },
+        getWeatherMetricDefinition("precipProbMaxPct"),
+        t,
+        LOCALE,
+      ),
+    ).toBe("20% chance");
   });
 
   it("shows a value that rounds to zero without a minus sign", () => {
@@ -102,7 +111,7 @@ describe("formatWeatherMetricValue", () => {
     ).toBe("—");
   });
 
-  it("appends the registry time field for temperature extremes", () => {
+  it("leaves the time off temperatures, which the table column heading shows", () => {
     expect(
       formatWeatherMetricValue(
         BASE_DETAILS,
@@ -110,18 +119,27 @@ describe("formatWeatherMetricValue", () => {
         t,
         LOCALE,
       ),
-    ).toBe("29.6°C @ 2 pm");
+    ).toBe("29.6°C");
   });
 
   it("formats the time of day in the selected language", () => {
     expect(
       formatWeatherMetricValue(
-        BASE_DETAILS,
-        getWeatherMetricDefinition("maxTempC"),
+        { ...BASE_DETAILS, uvIndexMax: 8.5, uvIndexMaxTimeLocal: "13:00" },
+        getWeatherMetricDefinition("uvIndexMax"),
         tZh,
         "zh-CN",
       ),
-    ).toBe("29.6°C @ 14时");
+    ).toBe("8.5 @ 13时");
+  });
+
+  it("formats a column's hour, or returns null when it is missing", () => {
+    expect(
+      formatWeatherColumnTime(BASE_DETAILS, "maxTempTimeLocal", LOCALE),
+    ).toBe("2 pm");
+    expect(
+      formatWeatherColumnTime(BASE_DETAILS, "minTempTimeLocal", LOCALE),
+    ).toBeNull();
   });
 
   it("formats UV with the time of day maximum", () => {

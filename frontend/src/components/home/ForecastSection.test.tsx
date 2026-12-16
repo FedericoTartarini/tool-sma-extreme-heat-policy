@@ -13,7 +13,7 @@ const TODAY_WEATHER: DayWeatherDetails = {
   minTempC: 18,
   humidityAtMaxPct: 22,
   humidityAtMinPct: 49,
-  avgWindSpeedMs: 2.8,
+  windAtMaxMs: 2.8,
   maxTempTimeLocal: "14:00",
   minTempTimeLocal: "08:00",
   uvIndexMax: 8.2,
