@@ -1,4 +1,7 @@
+// @vitest-environment jsdom
 import { MantineProvider } from "@mantine/core";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SaveLocationModal } from "@/components/home/SaveLocationModal";
@@ -183,5 +186,96 @@ describe("SaveLocationModal", () => {
         max: SAVED_LOCATIONS_MAX,
       }),
     ).toContain(String(SAVED_LOCATIONS_MAX));
+  });
+});
+
+describe("SaveLocationModal onSaved", () => {
+  function renderInteractive(onSaved: () => void) {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        addEventListener() {},
+        removeEventListener() {},
+        addListener() {},
+        removeListener() {},
+      })),
+    );
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    act(() =>
+      root.render(
+        <MantineProvider theme={appTheme} env="test">
+          <SaveLocationModal
+            opened
+            onClose={() => undefined}
+            onSaved={onSaved}
+          />
+        </MantineProvider>,
+      ),
+    );
+
+    const typeName = (name: string) => {
+      const input = host.querySelector<HTMLInputElement>("input")!;
+      const setValue = Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )!.set!;
+      act(() => {
+        setValue.call(input, name);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    };
+    const clickSave = () => {
+      const saveButton = Array.from(host.querySelectorAll("button")).find(
+        (button) =>
+          button.textContent === tFromEn("home.savedLocations.confirm"),
+      )!;
+      act(() => saveButton.click());
+    };
+    const cleanup = () => {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    };
+
+    return { host, typeName, clickSave, cleanup };
+  }
+
+  it("calls onSaved once after a successful save", () => {
+    fixtures.selectedLocation = fixtures.perth;
+    fixtures.saveLocation.mockReturnValueOnce({ status: "saved", id: "new" });
+    const onSaved = vi.fn();
+    const view = renderInteractive(onSaved);
+
+    view.typeName("Work");
+    view.clickSave();
+
+    expect(onSaved).toHaveBeenCalledTimes(1);
+    view.cleanup();
+  });
+
+  it("does not call onSaved when the save is rejected", () => {
+    fixtures.selectedLocation = fixtures.perth;
+    fixtures.saveLocation.mockReturnValueOnce({
+      status: "rejected",
+      reason: "duplicate_label",
+    });
+    const onSaved = vi.fn();
+    const view = renderInteractive(onSaved);
+
+    view.typeName("Home");
+    view.clickSave();
+
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(view.host.textContent).toContain(
+      tFromEn("home.savedLocations.errors.duplicate_label", {
+        max: SAVED_LOCATIONS_MAX,
+      }),
+    );
+    view.cleanup();
   });
 });

@@ -46,15 +46,30 @@ describe("dashboard other period draft", () => {
     });
   });
 
-  it("creates a default draft with a same-day range", () => {
+  // Local-time dates, because the default reads the browser-local clock.
+  it("creates a default draft for today before today's range ends", () => {
     const draft = createDefaultDashboardOtherPeriodDraft(
-      new Date("2026-09-15T12:00:00Z"),
+      new Date(2026, 8, 15, 11, 59),
     );
 
     expect(draft.weekday).toBe(2);
     expect(draft.startMinutes).toBe(9 * 60);
     expect(draft.endMinutes).toBe(12 * 60);
     expect(resolveDashboardOtherPeriodDraft(draft).status).toBe("complete");
+  });
+
+  it("moves the default draft to tomorrow once today's range has ended", () => {
+    expect(
+      createDefaultDashboardOtherPeriodDraft(new Date(2026, 8, 15, 12, 0))
+        .weekday,
+    ).toBe(3);
+  });
+
+  it("wraps the default draft from Saturday to Sunday", () => {
+    expect(
+      createDefaultDashboardOtherPeriodDraft(new Date(2026, 8, 19, 18, 0))
+        .weekday,
+    ).toBe(0);
   });
 
   it("keeps a partial draft whose empty fields are null", () => {
