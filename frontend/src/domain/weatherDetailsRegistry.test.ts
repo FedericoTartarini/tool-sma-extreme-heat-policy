@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  listAvailableWeatherGroups,
-  listAvailableWeatherTemperatureGroups,
-  WEATHER_TEMPERATURE_GROUPS,
+  listAvailableWeatherConditionsRows,
+  listAvailableWeatherItems,
+  WEATHER_CONDITIONS_COLUMNS,
+  WEATHER_DETAILS_DAYLIGHT_ITEMS,
+  WEATHER_DETAILS_SUMMARY_ITEMS,
 } from "@/domain/weatherDetailsRegistry";
 import type { DayWeatherDetails } from "@/domain/weatherSummary";
 
@@ -11,72 +13,78 @@ const BASE_DETAILS: DayWeatherDetails = {
   minTempC: 16.9,
   humidityAtMaxPct: 22,
   humidityAtMinPct: 49,
-  avgWindSpeedMs: 2.8,
   maxTempTimeLocal: "14:00",
   minTempTimeLocal: "08:00",
 };
 
-describe("listAvailableWeatherGroups", () => {
-  it("hides optional groups when their metrics are unavailable", () => {
+describe("WEATHER_CONDITIONS_COLUMNS", () => {
+  it("describes the hours of the min and max temperature, in that order", () => {
     expect(
-      listAvailableWeatherGroups(BASE_DETAILS).map((group) => group.id),
-    ).toEqual(["temperatureHumidity", "wind"]);
-  });
-
-  it("includes uv, precipitation and daylight groups when optional metrics exist", () => {
-    expect(
-      listAvailableWeatherGroups({
-        ...BASE_DETAILS,
-        uvIndexMax: 7.4,
-        cumulativeRainfallMm: 0,
-        precipProbMaxPct: 0,
-        sunriseLocal: "07:13",
-        sunsetLocal: "18:56",
-      }).map((group) => group.id),
+      WEATHER_CONDITIONS_COLUMNS.map((column) => [column.id, column.timeField]),
     ).toEqual([
-      "temperatureHumidity",
-      "uv",
-      "wind",
-      "precipitation",
-      "daylight",
+      ["atMinTemp", "minTempTimeLocal"],
+      ["atMaxTemp", "maxTempTimeLocal"],
     ]);
   });
 });
 
-describe("listAvailableWeatherTemperatureGroups", () => {
-  it("combines max temp with peak time and humidity at max", () => {
+describe("listAvailableWeatherConditionsRows", () => {
+  it("hides rows with no value in either column", () => {
     expect(
-      listAvailableWeatherTemperatureGroups(BASE_DETAILS).map((group) => ({
-        id: group.id,
-        primaryField: group.primaryField,
-        detailFields: group.detailFields,
-      })),
-    ).toEqual([
-      {
-        id: "minTemperature",
-        primaryField: "minTempC",
-        detailFields: ["humidityAtMinPct", "cloudCoverAtMinPct"],
-      },
-      {
-        id: "maxTemperature",
-        primaryField: "maxTempC",
-        detailFields: ["humidityAtMaxPct", "cloudCoverAtMaxPct"],
-      },
-    ]);
+      listAvailableWeatherConditionsRows(BASE_DETAILS).map((row) => row.id),
+    ).toEqual(["temperature", "humidity"]);
   });
 
-  it("keeps temperature group definitions stable", () => {
-    expect(WEATHER_TEMPERATURE_GROUPS).toEqual([
-      {
-        id: "minTemperature",
-        primaryField: "minTempC",
-        detailFields: ["humidityAtMinPct", "cloudCoverAtMinPct"],
-      },
-      {
-        id: "maxTemperature",
-        primaryField: "maxTempC",
-        detailFields: ["humidityAtMaxPct", "cloudCoverAtMaxPct"],
-      },
-    ]);
+  it("keeps a row when only one column has a value", () => {
+    expect(
+      listAvailableWeatherConditionsRows({
+        ...BASE_DETAILS,
+        cloudCoverAtMaxPct: 40,
+        windAtMinMs: 1.2,
+        windAtMaxMs: Number.NaN,
+      }).map((row) => row.id),
+    ).toEqual(["temperature", "humidity", "cloudCover", "wind"]);
+  });
+
+  it("pairs the wind speed of each column with its Beaufort word", () => {
+    const [wind] = listAvailableWeatherConditionsRows({ windAtMaxMs: 3 });
+
+    expect(wind.fields).toEqual({
+      atMinTemp: "windAtMinMs",
+      atMaxTemp: "windAtMaxMs",
+    });
+    expect(wind.categoryFields).toEqual({
+      atMinTemp: "windCategoryAtMin",
+      atMaxTemp: "windCategoryAtMax",
+    });
+  });
+});
+
+describe("listAvailableWeatherItems", () => {
+  it("hides items without a main or detail value", () => {
+    expect(
+      listAvailableWeatherItems(
+        BASE_DETAILS,
+        WEATHER_DETAILS_SUMMARY_ITEMS,
+      ).map((item) => item.id),
+    ).toEqual([]);
+  });
+
+  it("keeps rain when only the daily total is available", () => {
+    expect(
+      listAvailableWeatherItems(
+        { ...BASE_DETAILS, uvIndexMax: 7.4, cumulativeRainfallMm: 0 },
+        WEATHER_DETAILS_SUMMARY_ITEMS,
+      ).map((item) => item.id),
+    ).toEqual(["uv", "rain"]);
+  });
+
+  it("lists sunrise and sunset in order", () => {
+    expect(
+      listAvailableWeatherItems(
+        { sunriseLocal: "07:13", sunsetLocal: "18:56" },
+        WEATHER_DETAILS_DAYLIGHT_ITEMS,
+      ).map((item) => item.id),
+    ).toEqual(["sunrise", "sunset"]);
   });
 });

@@ -1,6 +1,9 @@
 import type { TFunction } from "i18next";
 import type { WeatherDetailsMetricDefinition } from "@/domain/weatherDetailsRegistry";
-import type { DayWeatherDetails } from "@/domain/weatherSummary";
+import type {
+  DayWeatherDetails,
+  DayWeatherMetricField,
+} from "@/domain/weatherSummary";
 import {
   getWeatherMetricValue,
   isWeatherMetricAvailable,
@@ -13,6 +16,24 @@ function formatNumericValue(value: number, decimals: number): string {
   // Small negatives round to "-0.0", or "-0" for whole-number metrics such as
   // humidity; a zero reading carries no sign.
   return Number(formatted) === 0 ? (0).toFixed(decimals) : formatted;
+}
+
+/**
+ * Formats the local time of the hour a conditions-table column describes,
+ * or returns null when that time is unavailable.
+ */
+export function formatWeatherColumnTime(
+  details: DayWeatherDetails,
+  timeField: DayWeatherMetricField,
+  locale: string,
+): string | null {
+  const time = getWeatherMetricValue(details, timeField);
+
+  if (typeof time !== "string" || time.trim().length === 0) {
+    return null;
+  }
+
+  return formatLocalTimeLabel(time, locale);
 }
 
 /**
@@ -58,7 +79,7 @@ export function formatWeatherMetricValue(
   }
 
   const formattedNumber = formatNumericValue(
-    rawValue,
+    rawValue * (metric.factor ?? 1),
     metric.decimals ?? (metric.unitKey === "percent" ? 0 : 1),
   );
 

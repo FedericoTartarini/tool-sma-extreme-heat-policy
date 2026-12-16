@@ -7,7 +7,19 @@ from sma_extreme_heat_backend.clients.open_meteo import (
     CalendarHourlyWeatherPoint,
     ProviderDailyWeather,
 )
-from sma_extreme_heat_backend.schemas.home import DailyWeatherSummary
+from sma_extreme_heat_backend.schemas.home import DailyWeatherSummary, WindCategory
+
+# Lower bound of each word in m/s at 10 m, from the WMO Beaufort scale: calm is
+# force 0, light forces 1-3, moderate force 4, fresh force 5, strong force 6 and up.
+# The words are judged on the provider's 10 m wind. Height scaling multiplies every
+# speed by the same factor, so this equals comparing the displayed 1.1 m wind with
+# ranges scaled down to 1.1 m.
+_BEAUFORT_LOWER_BOUNDS_MS: tuple[tuple[float, WindCategory], ...] = (
+    (10.8, WindCategory.STRONG),
+    (8.0, WindCategory.FRESH),
+    (5.5, WindCategory.MODERATE),
+    (0.3, WindCategory.LIGHT),
+)
 
 
 def _time_label(point: CalendarHourlyWeatherPoint | None) -> str | None:
@@ -36,6 +48,26 @@ def _select_extreme_hour(
     )
 
 
+def _wind_category(wind_10m_ms: float) -> WindCategory:
+    """Name the strength of a 10 m wind speed with its Beaufort word."""
+
+    for lower_bound, category in _BEAUFORT_LOWER_BOUNDS_MS:
+        if wind_10m_ms >= lower_bound:
+            return category
+    return WindCategory.CALM
+
+
+def _wind_at(
+    hour: CalendarHourlyWeatherPoint | None,
+    model_wind_speed: Callable[[float], float],
+) -> tuple[float | None, WindCategory | None]:
+    """Return the model-height wind and its Beaufort word for one hour, if it has wind."""
+
+    if hour is None or hour.v_z1 is None:
+        return None, None
+    return model_wind_speed(hour.v_z1), _wind_category(hour.v_z1)
+
+
 def _build_day(
     *,
     date_local: date,
@@ -48,8 +80,9 @@ def _build_day(
     max_temp_hour = _select_extreme_hour(hours, lambda hour: hour.tdb, pick_max=True)
     min_temp_hour = _select_extreme_hour(hours, lambda hour: hour.tdb, pick_max=False)
     max_uv_hour = _select_extreme_hour(hours, lambda hour: hour.uv_index, pick_max=True)
-    # Average the model-height wind so the panel matches the risk calculation.
-    wind_values = [model_wind_speed(hour.v_z1) for hour in hours if hour.v_z1 is not None]
+    # Model-height wind, so the panel shows the speed the risk calculation used.
+    wind_at_max, wind_category_at_max = _wind_at(max_temp_hour, model_wind_speed)
+    wind_at_min, wind_category_at_min = _wind_at(min_temp_hour, model_wind_speed)
 
     return DailyWeatherSummary(
         date=date_local,
@@ -65,9 +98,12 @@ def _build_day(
         humidity_at_max_pct=max_temp_hour.rh if max_temp_hour else None,
         humidity_at_min_pct=min_temp_hour.rh if min_temp_hour else None,
         uv_index_max_time_local=_time_label(max_uv_hour),
-        avg_wind_speed_ms=sum(wind_values) / len(wind_values) if wind_values else None,
         cloud_cover_at_max_pct=max_temp_hour.cloud_cover_pct if max_temp_hour else None,
         cloud_cover_at_min_pct=min_temp_hour.cloud_cover_pct if min_temp_hour else None,
+        wind_at_max_ms=wind_at_max,
+        wind_at_min_ms=wind_at_min,
+        wind_category_at_max=wind_category_at_max,
+        wind_category_at_min=wind_category_at_min,
     )
 
 
@@ -82,7 +118,7 @@ def build_daily_weather(
     Hourly stats use every provider hour of the local day, not the risk-trimmed forecast
     window. A day appears when either source has data, so a missing or invalid daily
     block only clears daylight and precipitation. `model_wind_speed` converts provider
-    10 m wind to the risk model's height before averaging.
+    10 m wind to the risk model's height.
     """
 
     hours_by_date: dict[date, list[CalendarHourlyWeatherPoint]] = {}

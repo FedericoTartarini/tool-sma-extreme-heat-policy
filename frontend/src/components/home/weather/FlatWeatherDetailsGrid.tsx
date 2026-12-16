@@ -10,24 +10,28 @@ import {
 } from "@mantine/core";
 import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { WeatherDetailsCategorySection } from "@/components/home/weather/WeatherDetailsCategorySection";
+import { WeatherConditionsTable } from "@/components/home/weather/WeatherConditionsTable";
+import { WeatherMetricCell } from "@/components/home/weather/WeatherMetricCell";
 import { CONTENT_GAP, CONTENT_PADDING } from "@/config/uiLayout";
 import {
+  WEATHER_DETAILS_DESKTOP_TABLE_FLEX,
   WEATHER_DETAILS_GRID_SPACING,
   WEATHER_DETAILS_METRIC_LABEL,
   WEATHER_DETAILS_TITLE,
 } from "@/config/weatherDetailsPresentation";
 import {
-  listAvailableWeatherGroups,
-  type WeatherDetailsGroupDefinition,
+  getWeatherMetricDefinition,
+  hasAnyWeatherDetail,
+  isWeatherMetricAvailable,
+  listAvailableWeatherConditionsRows,
+  listAvailableWeatherItems,
+  WEATHER_DETAILS_DAYLIGHT_ITEMS,
+  WEATHER_DETAILS_SUMMARY_ITEMS,
+  type WeatherDetailsItemDefinition,
 } from "@/domain/weatherDetailsRegistry";
-import {
-  buildFlatWeatherDetailsDesktopLayout,
-  buildFlatWeatherDetailsSections,
-  type FlatWeatherDetailsDesktopHalves,
-  type FlatWeatherDetailsSection,
-} from "@/lib/weatherDetailsGridLayout";
 import type { DayWeatherDetails } from "@/domain/weatherSummary";
+import { toIntlLocale } from "@/i18n/language";
+import { formatWeatherMetricValue } from "@/lib/formatWeatherDetails";
 
 interface FlatWeatherDetailsGridProps {
   details: DayWeatherDetails | null;
@@ -36,7 +40,9 @@ interface FlatWeatherDetailsGridProps {
 }
 
 /**
- * Single-panel weather details with category headings and dividers.
+ * Weather details panel: a conditions table for the hours of the lowest and
+ * highest temperature, with UV, rain and daylight beside it on desktop and
+ * below it on mobile.
  */
 export function FlatWeatherDetailsGrid({
   details,
@@ -44,7 +50,6 @@ export function FlatWeatherDetailsGrid({
   showFullCalendarDayNote = false,
 }: FlatWeatherDetailsGridProps) {
   const { t } = useTranslation();
-  const groups = details ? listAvailableWeatherGroups(details) : [];
 
   return (
     <Stack gap={CONTENT_GAP}>
@@ -59,15 +64,8 @@ export function FlatWeatherDetailsGrid({
         ) : null}
       </Group>
       <Paper withBorder p={CONTENT_PADDING} bg="gray.0">
-        {details && groups.length > 0 ? (
-          isMobile ? (
-            <MobileFlatWeatherDetailsLayout details={details} groups={groups} />
-          ) : (
-            <DesktopFlatWeatherDetailsLayout
-              details={details}
-              groups={groups}
-            />
-          )
+        {details && hasAnyWeatherDetail(details) ? (
+          <WeatherDetailsContent details={details} isMobile={isMobile} />
         ) : (
           <Text {...WEATHER_DETAILS_METRIC_LABEL}>
             {t("home.sections.forecast.weatherDetails.unavailableForDay")}
@@ -78,47 +76,59 @@ export function FlatWeatherDetailsGrid({
   );
 }
 
-function PairedCategoryRow({
-  groups,
+/** Lays out the parts of the day's details that have a value. */
+function WeatherDetailsContent({
   details,
+  isMobile,
 }: {
-  groups: readonly WeatherDetailsGroupDefinition[];
   details: DayWeatherDetails;
+  isMobile: boolean;
 }) {
-  return (
-    <SimpleGrid cols={2} spacing={WEATHER_DETAILS_GRID_SPACING}>
-      {groups.map((group) => (
-        <Box key={group.id} miw={0}>
-          <WeatherDetailsCategorySection
-            group={group}
-            details={details}
-            metricColumns={1}
-          />
-        </Box>
-      ))}
-    </SimpleGrid>
+  const rows = listAvailableWeatherConditionsRows(details);
+  const summaryItems = listAvailableWeatherItems(
+    details,
+    WEATHER_DETAILS_SUMMARY_ITEMS,
   );
-}
+  const daylightItems = listAvailableWeatherItems(
+    details,
+    WEATHER_DETAILS_DAYLIGHT_ITEMS,
+  );
+  const table =
+    rows.length > 0 ? (
+      <WeatherConditionsTable details={details} rows={rows} />
+    ) : null;
+  const daylight =
+    daylightItems.length > 0 ? (
+      <ItemGrid items={daylightItems} details={details} />
+    ) : null;
 
-function DesktopHalvesRow({
-  left,
-  right,
-}: {
-  left: ReactNode;
-  right: ReactNode;
-}) {
-  if (left && !right) {
-    return <Box miw={0}>{left}</Box>;
+  if (isMobile) {
+    const summary =
+      summaryItems.length > 0 ? (
+        <ItemGrid items={summaryItems} details={details} />
+      ) : null;
+
+    return <DividedStack sections={[table, summary, daylight]} />;
   }
 
-  if (!left && right) {
-    return <Box miw={0}>{right}</Box>;
+  const sideSections = [
+    ...summaryItems.map((item) => (
+      <WeatherItemCell key={item.id} item={item} details={details} />
+    )),
+    daylight,
+  ];
+  const side = sideSections.some(Boolean) ? (
+    <DividedStack sections={sideSections} />
+  ) : null;
+
+  if (!table || !side) {
+    return table ?? side;
   }
 
   return (
     <Flex align="stretch" wrap="nowrap" gap={0}>
-      <Box flex={1} miw={0}>
-        {left}
+      <Box flex={WEATHER_DETAILS_DESKTOP_TABLE_FLEX} miw={0}>
+        {table}
       </Box>
       <Divider
         orientation="vertical"
@@ -126,130 +136,79 @@ function DesktopHalvesRow({
         mx={WEATHER_DETAILS_GRID_SPACING}
       />
       <Box flex={1} miw={0}>
-        {right}
+        {side}
       </Box>
     </Flex>
   );
 }
 
-function DesktopGroupedCategories({
-  groups,
-  details,
-  metricColumns = 1,
-}: {
-  groups: readonly WeatherDetailsGroupDefinition[];
-  details: DayWeatherDetails;
-  metricColumns?: number;
-}) {
-  if (groups.length === 0) {
-    return null;
-  }
-
-  if (groups.length === 1) {
-    return (
-      <WeatherDetailsCategorySection
-        group={groups[0]}
-        details={details}
-        metricColumns={metricColumns}
-      />
-    );
-  }
-
-  return (
-    <Flex align="stretch" wrap="nowrap" gap={WEATHER_DETAILS_GRID_SPACING}>
-      {groups.map((group) => (
-        <Box key={group.id} flex={1} miw={0}>
-          <WeatherDetailsCategorySection
-            group={group}
-            details={details}
-            metricColumns={metricColumns}
-          />
-        </Box>
-      ))}
-    </Flex>
-  );
-}
-
-function MobileFlatWeatherDetailsLayout({
-  details,
-  groups,
-}: {
-  details: DayWeatherDetails;
-  groups: WeatherDetailsGroupDefinition[];
-}) {
-  const sections = buildFlatWeatherDetailsSections(groups);
+/** Stacks the sections that exist, with a divider between each pair. */
+function DividedStack({ sections }: { sections: readonly ReactNode[] }) {
+  const present = sections.filter(Boolean);
 
   return (
     <Stack gap={WEATHER_DETAILS_GRID_SPACING}>
-      {sections.map((section, index) => (
-        <Fragment key={sectionKey(section)}>
+      {present.map((section, index) => (
+        <Fragment key={index}>
           {index > 0 ? <Divider color="gray.3" /> : null}
-          {section.kind === "pair" ? (
-            <PairedCategoryRow groups={section.groups} details={details} />
-          ) : (
-            <WeatherDetailsCategorySection
-              group={section.group}
-              details={details}
-              metricColumns={2}
-            />
-          )}
+          {section}
         </Fragment>
       ))}
     </Stack>
   );
 }
 
-function desktopRowKey(row: FlatWeatherDetailsDesktopHalves): string {
-  return [row.left, ...row.right]
-    .filter((group): group is WeatherDetailsGroupDefinition => group !== null)
-    .map((group) => group.id)
-    .join("-");
-}
-
-function DesktopFlatWeatherDetailsLayout({
+function ItemGrid({
+  items,
   details,
-  groups,
 }: {
+  items: readonly WeatherDetailsItemDefinition[];
   details: DayWeatherDetails;
-  groups: WeatherDetailsGroupDefinition[];
 }) {
-  const { rows } = buildFlatWeatherDetailsDesktopLayout(groups);
-
   return (
-    <Stack gap={WEATHER_DETAILS_GRID_SPACING}>
-      {rows.map((row, index) => (
-        <Fragment key={desktopRowKey(row)}>
-          {index > 0 ? <Divider color="gray.3" /> : null}
-          <DesktopHalvesRow
-            left={
-              row.left ? (
-                <WeatherDetailsCategorySection
-                  group={row.left}
-                  details={details}
-                  metricColumns={row.metricColumns}
-                />
-              ) : null
-            }
-            right={
-              row.right.length > 0 ? (
-                <DesktopGroupedCategories
-                  groups={row.right}
-                  details={details}
-                  metricColumns={row.metricColumns}
-                />
-              ) : null
-            }
-          />
-        </Fragment>
+    <SimpleGrid cols={2} spacing={WEATHER_DETAILS_GRID_SPACING}>
+      {items.map((item) => (
+        <WeatherItemCell key={item.id} item={item} details={details} />
       ))}
-    </Stack>
+    </SimpleGrid>
   );
 }
 
-function sectionKey(section: FlatWeatherDetailsSection): string {
-  if (section.kind === "pair") {
-    return section.groups.map((group) => group.id).join("-");
-  }
+function WeatherItemCell({
+  item,
+  details,
+}: {
+  item: WeatherDetailsItemDefinition;
+  details: DayWeatherDetails;
+}) {
+  const { i18n, t } = useTranslation();
+  const locale = toIntlLocale(i18n.resolvedLanguage);
+  const { detail } = item;
+  const detailLines =
+    detail && isWeatherMetricAvailable(details, detail.field)
+      ? [
+          t("home.sections.forecast.weatherDetails.labelValue", {
+            label: t(detail.labelKey),
+            value: formatWeatherMetricValue(
+              details,
+              getWeatherMetricDefinition(detail.field),
+              t,
+              locale,
+            ),
+          }),
+        ]
+      : [];
 
-  return section.group.id;
+  return (
+    <WeatherMetricCell
+      label={t(item.labelKey)}
+      value={formatWeatherMetricValue(
+        details,
+        getWeatherMetricDefinition(item.field),
+        t,
+        locale,
+      )}
+      details={detailLines}
+    />
+  );
 }

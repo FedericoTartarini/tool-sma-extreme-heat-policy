@@ -86,6 +86,16 @@ class ForecastPoint(BaseModel):
     heat_risk: ForecastHeatRisk
 
 
+class WindCategory(StrEnum):
+    """Beaufort-based wind strength word, judged on the provider's 10 m wind."""
+
+    CALM = "calm"
+    LIGHT = "light"
+    MODERATE = "moderate"
+    FRESH = "fresh"
+    STRONG = "strong"
+
+
 class DailyWeatherSummary(BaseModel):
     """Daily weather summary for one location-local calendar day."""
 
@@ -102,9 +112,12 @@ class DailyWeatherSummary(BaseModel):
     humidity_at_max_pct: FiniteFloat | None = None
     humidity_at_min_pct: FiniteFloat | None = None
     uv_index_max_time_local: str | None = Field(default=None, pattern=r"^\d{2}:\d{2}$")
-    avg_wind_speed_ms: FiniteFloat | None = None
     cloud_cover_at_max_pct: FiniteFloat | None = None
     cloud_cover_at_min_pct: FiniteFloat | None = None
+    wind_at_max_ms: FiniteFloat | None = None
+    wind_at_min_ms: FiniteFloat | None = None
+    wind_category_at_max: WindCategory | None = None
+    wind_category_at_min: WindCategory | None = None
 
 
 class RiskResponse(BaseModel):

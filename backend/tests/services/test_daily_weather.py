@@ -9,6 +9,7 @@ from sma_extreme_heat_backend.clients.open_meteo import (
     CalendarHourlyWeatherPoint,
     ProviderDailyWeather,
 )
+from sma_extreme_heat_backend.schemas.home import WindCategory
 from sma_extreme_heat_backend.services.daily_weather import build_daily_weather
 
 SYDNEY = ZoneInfo("Australia/Sydney")
@@ -81,7 +82,10 @@ def test_build_daily_weather_aggregates_full_calendar_day() -> None:
     assert summary.humidity_at_min_pct == pytest.approx(50.0)
     assert summary.uv_index_max == pytest.approx(8.5)
     assert summary.uv_index_max_time_local == "12:00"
-    assert summary.avg_wind_speed_ms == pytest.approx(2.0)
+    assert summary.wind_at_max_ms == pytest.approx(3.0)
+    assert summary.wind_at_min_ms == pytest.approx(1.0)
+    assert summary.wind_category_at_max == WindCategory.LIGHT
+    assert summary.wind_category_at_min == WindCategory.LIGHT
     assert summary.cloud_cover_at_max_pct == pytest.approx(35.0)
     assert summary.cloud_cover_at_min_pct == pytest.approx(20.0)
     assert summary.sunrise_local == "06:30"
@@ -141,7 +145,7 @@ def test_build_daily_weather_keeps_hourly_details_without_provider_daily_rows() 
 
     assert summary.max_temp_c == pytest.approx(31.0)
     assert summary.uv_index_max == pytest.approx(7.5)
-    assert summary.avg_wind_speed_ms == pytest.approx(1.5)
+    assert summary.wind_at_max_ms == pytest.approx(1.5)
     assert summary.sunrise_local is None
     assert summary.sunset_local is None
     assert summary.precip_prob_max_pct is None
@@ -157,7 +161,8 @@ def test_build_daily_weather_keeps_provider_daily_row_without_hours() -> None:
     assert summary.sunrise_local == "06:30"
     assert summary.max_temp_c is None
     assert summary.max_temp_time_local is None
-    assert summary.avg_wind_speed_ms is None
+    assert summary.wind_at_max_ms is None
+    assert summary.wind_category_at_max is None
 
 
 def test_build_daily_weather_leaves_cloud_cover_null_when_hottest_hour_lacks_it() -> None:
@@ -195,3 +200,78 @@ def test_build_daily_weather_leaves_cloud_cover_null_without_any_values() -> Non
     assert summary.cloud_cover_at_max_pct is None
     assert summary.cloud_cover_at_min_pct is None
     assert summary.uv_index_max == pytest.approx(2.0)
+
+
+@pytest.mark.parametrize(
+    ("wind_10m_ms", "expected"),
+    [
+        (0.0, WindCategory.CALM),
+        (0.29, WindCategory.CALM),
+        (0.3, WindCategory.LIGHT),
+        (5.49, WindCategory.LIGHT),
+        (5.5, WindCategory.MODERATE),
+        (7.99, WindCategory.MODERATE),
+        (8.0, WindCategory.FRESH),
+        (10.79, WindCategory.FRESH),
+        (10.8, WindCategory.STRONG),
+        (25.0, WindCategory.STRONG),
+    ],
+)
+def test_build_daily_weather_names_wind_with_beaufort_word(
+    wind_10m_ms: float, expected: WindCategory
+) -> None:
+    hours = _hours(
+        datetime(2026, 3, 9, 14, 0, tzinfo=SYDNEY),
+        step_hours=1,
+        tdb=[30.0],
+        rh=[40.0],
+        wind=[wind_10m_ms],
+        uv=[5.0],
+    )
+
+    [summary] = build_daily_weather(calendar_hours=hours, daily=[], model_wind_speed=_unscaled_wind)
+
+    assert summary.wind_category_at_max == expected
+
+
+def test_build_daily_weather_judges_wind_word_on_10m_but_reports_model_height_speed() -> None:
+    """The word follows the 10 m wind, so it equals the 1.1 m speed against scaled ranges."""
+
+    hours = _hours(
+        datetime(2026, 3, 9, 5, 0, tzinfo=SYDNEY),
+        step_hours=9,
+        tdb=[18.0, 33.0],
+        rh=[80.0, 30.0],
+        wind=[2.0, 6.0],
+        uv=[0.0, 9.0],
+    )
+
+    [summary] = build_daily_weather(
+        calendar_hours=hours, daily=[], model_wind_speed=lambda v_z1: v_z1 * 0.5
+    )
+
+    assert summary.wind_at_min_ms == pytest.approx(1.0)
+    assert summary.wind_category_at_min == WindCategory.LIGHT
+    # 3.0 m/s at model height is light on the 10 m scale, but the 10 m wind of 6.0 is moderate.
+    assert summary.wind_at_max_ms == pytest.approx(3.0)
+    assert summary.wind_category_at_max == WindCategory.MODERATE
+
+
+def test_build_daily_weather_leaves_wind_null_when_hottest_hour_lacks_it() -> None:
+    """Wind comes only from the hottest and coolest hours; other hours never stand in."""
+
+    hours = _hours(
+        datetime(2026, 3, 9, 8, 0, tzinfo=SYDNEY),
+        step_hours=2,
+        tdb=[20.0, 25.0, 22.0],
+        rh=[50.0, 40.0, 45.0],
+        wind=[1.0, None, 4.0],
+        uv=[2.0, 6.0, 3.0],
+    )
+
+    [summary] = build_daily_weather(calendar_hours=hours, daily=[], model_wind_speed=_unscaled_wind)
+
+    assert summary.wind_at_max_ms is None
+    assert summary.wind_category_at_max is None
+    assert summary.wind_at_min_ms == pytest.approx(1.0)
+    assert summary.wind_category_at_min == WindCategory.LIGHT
