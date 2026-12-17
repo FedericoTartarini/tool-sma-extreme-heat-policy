@@ -99,10 +99,10 @@ Open `http://localhost:5173`. With `--strictPort`, Vite stops with an error if p
 
 ### Troubleshooting
 
-- **`brew install corepack` reports a conflict:** Homebrew's `corepack` cannot be installed next to its `pnpm` or `yarn` formulae. Run `brew uninstall pnpm yarn`, then install Corepack again. Corepack then provides `pnpm` itself.
+- **`brew install corepack` reports a conflict:** Homebrew's `corepack` cannot be installed next to its `pnpm` or `yarn` formulae. Uninstall whichever of them `brew list pnpm yarn` shows (for example `brew uninstall pnpm`), then install Corepack again. Corepack then provides `pnpm` itself.
 - **Location search is unavailable:** confirm `VITE_MAPBOX_ACCESS_TOKEN` contains a valid public token, then restart the frontend after changing `.env.local`.
 - **The browser reports a CORS error:** confirm the frontend is running at `http://localhost:5173` and that `backend/.env` includes that URL in `CORS_ORIGINS`.
-- **Vite selects a port other than 5173:** free port 5173 and run `pnpm dev --port 5173 --strictPort`, or add Vite's selected URL to `CORS_ORIGINS` in `backend/.env` and restart the backend.
+- **Vite reports that port 5173 is already in use:** stop the process using the port and run `pnpm dev --port 5173 --strictPort` again, or start Vite on a free port (`pnpm dev --port <port> --strictPort`), add `http://localhost:<port>` to `CORS_ORIGINS` in `backend/.env` and restart the backend.
 - **Backend port 8000 is already in use:** stop the process using the port, or choose another backend port and update `VITE_API_BASE_URL` in `frontend/.env.local`.
 - **Weather requests fail:** confirm the backend has internet access and can reach Open-Meteo.
 
