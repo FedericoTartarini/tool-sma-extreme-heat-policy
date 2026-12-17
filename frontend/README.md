@@ -27,12 +27,18 @@ The frontend Node.js and pnpm versions are set in `package.json` and pinned in
 
 ## Setup
 
-1. Select Node 26: `nvm install 26 && nvm use 26`
-2. Enable Corepack: `corepack enable`
-3. Install deps: `pnpm install`
-4. Create local env file: `cp .env.example .env.local`
-5. Run dev server: `pnpm dev`
-6. Run tests: `pnpm test`
+1. Use Node 26. Check with `node --version`. With nvm, run
+   `nvm install 26 && nvm use 26`. Homebrew's `node` formula also works while
+   it installs version 26.
+2. Install Corepack if `corepack --version` fails. Node 25 and later no longer
+   include it, so run `brew install corepack` on macOS or
+   `npm install -g corepack` elsewhere.
+3. Enable Corepack: `corepack enable`. `pnpm --version` then prints `11.5.2`,
+   the version pinned in `package.json`.
+4. Install deps: `pnpm install`
+5. Create local env file: `cp .env.example .env.local`
+6. Run dev server: `pnpm dev --port 5173 --strictPort`
+7. Run all checks before handoff: `pnpm run ci`
 
 ## Environment (`.env.local`)
 
@@ -211,7 +217,7 @@ Import rules:
 - `pnpm test` (Vitest watch mode)
 - `pnpm test:ci` (Vitest single run)
 - `pnpm build`
-- `pnpm ci` (lint, test, and build for deployment checks)
+- `pnpm run ci` (lint, Prettier check, tests and build: the gate in `AGENTS.md`). Not `pnpm ci`, which is pnpm's own clean-and-reinstall command.
 
 ## Deployment
 
