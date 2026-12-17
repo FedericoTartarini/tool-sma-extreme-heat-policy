@@ -5,7 +5,7 @@ import {
   shouldReloadForChunkError,
 } from "@/lib/chunkReload";
 
-function fakeWindow() {
+function fakeWindow({ onLine = true } = {}) {
   const target = new EventTarget();
   const reload = vi.fn();
   const values = new Map<string, string>();
@@ -15,6 +15,7 @@ function fakeWindow() {
       setItem: (key: string, value: string) => values.set(key, value),
     },
     location: { reload },
+    navigator: { onLine },
   });
   return { target: target as unknown as Window, reload };
 }
@@ -32,6 +33,14 @@ describe("installChunkReloadHandler", () => {
 
     expect(dispatchPreloadError(target).defaultPrevented).toBe(true);
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not reload offline, so the app stays on screen", () => {
+    const { target, reload } = fakeWindow({ onLine: false });
+    installChunkReloadHandler(target);
+
+    expect(dispatchPreloadError(target).defaultPrevented).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
   });
 
   it("lets a second failure right after a reload reach the error screen", () => {

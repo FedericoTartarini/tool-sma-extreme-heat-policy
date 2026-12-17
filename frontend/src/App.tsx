@@ -12,6 +12,7 @@ import {
   Navigate,
   RouterProvider,
 } from "react-router-dom";
+import { PageLoadError } from "@/app/layout/PageLoadError";
 import { SiteShell } from "@/app/layout/SiteShell";
 import { appTheme } from "@/config/mantineTheme";
 import { i18n } from "@/i18n/i18n";
@@ -44,24 +45,30 @@ const router = createBrowserRouter(
       element: <SiteShell />,
       children: [
         {
-          index: true,
-          element: <HomePage />,
-        },
-        {
-          path: "about",
-          element: <AboutPage />,
-        },
-        {
-          path: "dashboard",
-          element: <DashboardPage />,
-        },
-        {
-          path: "detailed-recommendations",
-          element: <DetailedRecommendationsPage />,
-        },
-        {
-          path: "*",
-          element: <Navigate to="/" replace />,
+          // Catches a page that fails to load or render, inside the shell.
+          errorElement: <PageLoadError />,
+          children: [
+            {
+              index: true,
+              element: <HomePage />,
+            },
+            {
+              path: "about",
+              element: <AboutPage />,
+            },
+            {
+              path: "dashboard",
+              element: <DashboardPage />,
+            },
+            {
+              path: "detailed-recommendations",
+              element: <DetailedRecommendationsPage />,
+            },
+            {
+              path: "*",
+              element: <Navigate to="/" replace />,
+            },
+          ],
         },
       ],
     },

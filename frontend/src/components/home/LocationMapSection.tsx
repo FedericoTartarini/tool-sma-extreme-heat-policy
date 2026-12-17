@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useHomeHeatRisk } from "@/hooks/useHomeHeatRisk";
 import { CONTENT_GAP, CONTENT_PADDING } from "@/config/uiLayout";
 import { MapSkeleton } from "@/components/home/HomeSectionSkeletons";
+import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { lazyNamed } from "@/lib/chunkReload";
 import { useHomeStore } from "@/store/homeStore";
@@ -14,6 +15,21 @@ const LocationMap = lazyNamed(
   () => import("@/components/home/LocationMap"),
   "LocationMap",
 );
+
+function MapUnavailable({ body }: { body: string }) {
+  const { t } = useTranslation();
+
+  return (
+    <Paper withBorder radius="md" p={CONTENT_PADDING} bg="gray.0">
+      <Stack align="center" gap={CONTENT_GAP}>
+        <Text fw={600}>{t("home.sections.map.unavailableTitle")}</Text>
+        <Text c="dimmed" ta="center" maw={360}>
+          {body}
+        </Text>
+      </Stack>
+    </Paper>
+  );
+}
 
 /**
  * Renders the Home page location map once a risk result is available.
@@ -41,31 +57,30 @@ export function LocationMapSection() {
   if (!hasCoordinates) {
     return (
       <SectionCard title={t("home.sections.map.title")}>
-        <Paper withBorder radius="md" p={CONTENT_PADDING} bg="gray.0">
-          <Stack align="center" gap={CONTENT_GAP}>
-            <Text fw={600}>
-              {t("home.sections.map.missingCoordinatesTitle")}
-            </Text>
-            <Text c="dimmed" ta="center" maw={360}>
-              {t("home.sections.map.missingCoordinatesBody", {
-                location: locationLabel,
-              })}
-            </Text>
-          </Stack>
-        </Paper>
+        <MapUnavailable
+          body={t("home.sections.map.missingCoordinatesBody", {
+            location: locationLabel,
+          })}
+        />
       </SectionCard>
     );
   }
 
   return (
     <SectionCard title={t("home.sections.map.title")}>
-      <Suspense fallback={<MapSkeleton />}>
-        <LocationMap
-          latitude={latitude}
-          longitude={longitude}
-          label={locationLabel}
-        />
-      </Suspense>
+      <ErrorBoundary
+        fallback={
+          <MapUnavailable body={t("home.sections.map.loadFailedBody")} />
+        }
+      >
+        <Suspense fallback={<MapSkeleton />}>
+          <LocationMap
+            latitude={latitude}
+            longitude={longitude}
+            label={locationLabel}
+          />
+        </Suspense>
+      </ErrorBoundary>
     </SectionCard>
   );
 }
