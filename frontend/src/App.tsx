@@ -16,10 +16,21 @@ import { SiteShell } from "@/app/layout/SiteShell";
 import { appTheme } from "@/config/mantineTheme";
 import { i18n } from "@/i18n/i18n";
 import { resolveSupportedLanguage } from "@/i18n/language";
-import { AboutPage } from "@/pages/AboutPage";
-import { DashboardPage } from "@/pages/DashboardPage";
-import { DetailedRecommendationsPage } from "@/pages/DetailedRecommendationsPage";
-import { HomePage } from "@/pages/HomePage";
+import { lazyNamed } from "@/lib/chunkReload";
+
+// Each page is its own chunk, downloaded the first time it is shown, so the
+// first visit does not load the dashboard's or the About page's code. The
+// Suspense boundary in SiteShell shows a loader while a chunk downloads.
+const HomePage = lazyNamed(() => import("@/pages/HomePage"), "HomePage");
+const AboutPage = lazyNamed(() => import("@/pages/AboutPage"), "AboutPage");
+const DashboardPage = lazyNamed(
+  () => import("@/pages/DashboardPage"),
+  "DashboardPage",
+);
+const DetailedRecommendationsPage = lazyNamed(
+  () => import("@/pages/DetailedRecommendationsPage"),
+  "DetailedRecommendationsPage",
+);
 
 const routerBasename =
   import.meta.env.BASE_URL === "/"
