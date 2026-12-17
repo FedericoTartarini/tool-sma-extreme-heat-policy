@@ -339,7 +339,7 @@
           },
           "windCategories": {
             "calm": "无风",
-            "light": "轻风",
+            "light": "微风",
             "moderate": "和风",
             "fresh": "清劲风",
             "strong": "强风"
@@ -354,7 +354,7 @@
           "units": {
             "celsius": "{{value}}°C",
             "percent": "{{value}}%",
-            "percentChance": "{{value}}% 概率",
+            "percentChance": "概率 {{value}}%",
             "kilometersPerHour": "{{value}} km/h",
             "millimeters": "{{value}} mm"
           }
