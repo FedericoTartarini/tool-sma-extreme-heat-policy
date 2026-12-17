@@ -42,6 +42,7 @@ React frontend ──► FastAPI backend ──► Open-Meteo forecast
 - [`uv`](https://docs.astral.sh/uv/)
 - Node.js 26 LTS
 - pnpm 11.5.2 (through Corepack)
+- Corepack. Node.js 25 and later no longer include it, so install it once per machine with `brew install corepack` on macOS or `npm install -g corepack` elsewhere. Check with `corepack --version`.
 - A free [Mapbox public access token](https://account.mapbox.com/access-tokens/)
 
 The commands below use macOS/Linux shell syntax. In Windows PowerShell, replace `cp <source> <destination>` with `Copy-Item <source> <destination>`.
@@ -64,6 +65,12 @@ uv run uvicorn sma_extreme_heat_backend.main:app --reload --port 8000
 
 The API is available at `http://localhost:8000`, with interactive documentation at `http://localhost:8000/docs`. The default environment file already allows requests from the local frontend.
 
+To check that the backend is ready, run this from a second terminal. It prints `{"status":"ready"}`:
+
+```bash
+curl http://127.0.0.1:8000/health/ready
+```
+
 ### 3. Start the frontend
 
 From the repository root, in a second terminal:
@@ -85,10 +92,10 @@ VITE_API_BASE_URL=http://localhost:8000
 Then start the development server:
 
 ```bash
-pnpm dev
+pnpm dev --port 5173 --strictPort
 ```
 
-Open the local URL printed by Vite (normally `http://localhost:5173`). If Vite selects another port, follow the CORS guidance below.
+Open `http://localhost:5173`. With `--strictPort`, Vite stops with an error if port 5173 is taken, instead of moving to a port that `CORS_ORIGINS` in `backend/.env` does not allow.
 
 ### Troubleshooting
 
@@ -144,10 +151,10 @@ uv run pytest
 
 ```bash
 cd frontend
-pnpm run lint:ci
-pnpm run test:ci
-pnpm run build
+pnpm run ci
 ```
+
+`pnpm run ci` runs ESLint, the Prettier check, the Vitest suite and the production build, in that order. Write `pnpm run ci`, not `pnpm ci`. In pnpm 11, `pnpm ci` is a built-in command that runs `pnpm clean` and then reinstalls every dependency, so it does not run any checks.
 
 To run the repository's pre-commit hooks across all files:
 
