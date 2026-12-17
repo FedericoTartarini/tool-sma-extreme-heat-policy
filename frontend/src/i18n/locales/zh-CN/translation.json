@@ -339,7 +339,7 @@
           },
           "windCategories": {
             "calm": "无风",
-            "light": "轻风",
+            "light": "微风",
             "moderate": "和风",
             "fresh": "清劲风",
             "strong": "强风"
@@ -354,7 +354,7 @@
           "units": {
             "celsius": "{{value}}°C",
             "percent": "{{value}}%",
-            "percentChance": "{{value}}% 概率",
+            "percentChance": "概率 {{value}}%",
             "kilometersPerHour": "{{value}} km/h",
             "millimeters": "{{value}} mm"
           }
@@ -362,8 +362,9 @@
       },
       "map": {
         "title": "地点地图",
-        "missingCoordinatesTitle": "地图不可用",
+        "unavailableTitle": "地图不可用",
         "missingCoordinatesBody": "无法获取 {{location}} 的坐标，因此不能显示地图。",
+        "loadFailedBody": "无法加载地图。热风险结果不受影响。",
         "locationFallback": "请选择地点"
       }
     },
@@ -498,6 +499,11 @@
     }
   },
   "errors": {
+    "page": {
+      "title": "无法加载此页面",
+      "body": "请检查网络连接，然后重新加载页面。",
+      "reload": "重新加载页面"
+    },
     "mapbox": {
       "missingToken": "地点搜索尚未配置。\n请设置 VITE_MAPBOX_ACCESS_TOKEN。",
       "unavailable": "地点服务暂时不可用。\n请稍后重试。",

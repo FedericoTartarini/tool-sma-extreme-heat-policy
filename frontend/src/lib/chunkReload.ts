@@ -10,7 +10,7 @@ const untilReload = new Promise<never>(() => {});
  * Loads one named export as a lazy component's module. When
  * installChunkReloadHandler cancels a failed download, Vite resolves the
  * import to undefined while the page reloads; this then never settles, so
- * the Suspense fallback stays up instead of the router's error screen.
+ * the Suspense fallback stays up instead of an error message.
  */
 export function loadNamedExport<K extends string, P extends object>(
   load: () => Promise<Record<K, ComponentType<P>> | undefined>,
@@ -63,10 +63,16 @@ export function shouldReloadForChunkError(
 /**
  * Reloads the page once when Vite cannot download a lazy chunk. After a
  * deploy, an open tab still asks for the old chunk names, which no longer
- * exist, and a reload fetches the new build.
+ * exist, and a reload fetches the new build. Offline it never reloads, because
+ * that would replace the app with the browser's offline page; the failure then
+ * shows as an error message in the app.
  */
 export function installChunkReloadHandler(target: Window = window): void {
   target.addEventListener("vite:preloadError", (event) => {
+    if (!target.navigator.onLine) {
+      return;
+    }
+
     let storage: Storage | undefined;
 
     try {

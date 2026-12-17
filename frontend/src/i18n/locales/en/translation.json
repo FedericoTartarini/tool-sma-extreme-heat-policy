@@ -362,8 +362,9 @@
       },
       "map": {
         "title": "Location Map",
-        "missingCoordinatesTitle": "Map unavailable",
+        "unavailableTitle": "Map unavailable",
         "missingCoordinatesBody": "Coordinates for {{location}} are unavailable, so the map cannot be displayed.",
+        "loadFailedBody": "The map could not be loaded. The heat risk results are not affected.",
         "locationFallback": "Select a location"
       }
     },
@@ -498,6 +499,11 @@
     }
   },
   "errors": {
+    "page": {
+      "title": "This page could not be loaded",
+      "body": "Check your connection, then reload the page.",
+      "reload": "Reload page"
+    },
     "mapbox": {
       "missingToken": "Location search is not configured.\nSet VITE_MAPBOX_ACCESS_TOKEN.",
       "unavailable": "Location provider is unavailable.\nTry again soon.",
