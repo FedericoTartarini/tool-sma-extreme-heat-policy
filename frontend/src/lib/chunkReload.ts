@@ -1,4 +1,35 @@
+import { type ComponentType, lazy, type LazyExoticComponent } from "react";
+
 const CHUNK_RELOAD_AT_KEY = "chunk-reload-at:v1";
+
+// Never settles, so a lazy component stays suspended (its loader stays on
+// screen) while the page reloads.
+const untilReload = new Promise<never>(() => {});
+
+/**
+ * Loads one named export as a lazy component's module. When
+ * installChunkReloadHandler cancels a failed download, Vite resolves the
+ * import to undefined while the page reloads; this then never settles, so
+ * the Suspense fallback stays up instead of the router's error screen.
+ */
+export function loadNamedExport<K extends string, P extends object>(
+  load: () => Promise<Record<K, ComponentType<P>> | undefined>,
+  name: K,
+): Promise<{ default: ComponentType<P> }> {
+  return load().then((module) =>
+    module ? { default: module[name] } : untilReload,
+  );
+}
+
+/**
+ * React.lazy for a module's named export, guarded by loadNamedExport.
+ */
+export function lazyNamed<K extends string, P extends object>(
+  load: () => Promise<Record<K, ComponentType<P>> | undefined>,
+  name: K,
+): LazyExoticComponent<ComponentType<P>> {
+  return lazy(() => loadNamedExport(load, name));
+}
 const MIN_RELOAD_INTERVAL_MS = 10_000;
 
 /**

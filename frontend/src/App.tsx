@@ -5,7 +5,7 @@ import "@/app/mantineOverrides.css";
 import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v7";
-import { lazy, useEffect } from "react";
+import { useEffect } from "react";
 import { I18nextProvider, useTranslation } from "react-i18next";
 import {
   createBrowserRouter,
@@ -16,23 +16,20 @@ import { SiteShell } from "@/app/layout/SiteShell";
 import { appTheme } from "@/config/mantineTheme";
 import { i18n } from "@/i18n/i18n";
 import { resolveSupportedLanguage } from "@/i18n/language";
+import { lazyNamed } from "@/lib/chunkReload";
 
 // Each page is its own chunk, downloaded the first time it is shown, so the
 // first visit does not load the dashboard's or the About page's code. The
 // Suspense boundary in SiteShell shows a loader while a chunk downloads.
-const HomePage = lazy(() =>
-  import("@/pages/HomePage").then((m) => ({ default: m.HomePage })),
+const HomePage = lazyNamed(() => import("@/pages/HomePage"), "HomePage");
+const AboutPage = lazyNamed(() => import("@/pages/AboutPage"), "AboutPage");
+const DashboardPage = lazyNamed(
+  () => import("@/pages/DashboardPage"),
+  "DashboardPage",
 );
-const AboutPage = lazy(() =>
-  import("@/pages/AboutPage").then((m) => ({ default: m.AboutPage })),
-);
-const DashboardPage = lazy(() =>
-  import("@/pages/DashboardPage").then((m) => ({ default: m.DashboardPage })),
-);
-const DetailedRecommendationsPage = lazy(() =>
-  import("@/pages/DetailedRecommendationsPage").then((m) => ({
-    default: m.DetailedRecommendationsPage,
-  })),
+const DetailedRecommendationsPage = lazyNamed(
+  () => import("@/pages/DetailedRecommendationsPage"),
+  "DetailedRecommendationsPage",
 );
 
 const routerBasename =
