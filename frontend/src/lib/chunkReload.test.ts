@@ -1,5 +1,48 @@
-import { describe, expect, it } from "vitest";
-import { loadNamedExport, shouldReloadForChunkError } from "@/lib/chunkReload";
+import { describe, expect, it, vi } from "vitest";
+import {
+  installChunkReloadHandler,
+  loadNamedExport,
+  shouldReloadForChunkError,
+} from "@/lib/chunkReload";
+
+function fakeWindow() {
+  const target = new EventTarget();
+  const reload = vi.fn();
+  const values = new Map<string, string>();
+  Object.assign(target, {
+    sessionStorage: {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => values.set(key, value),
+    },
+    location: { reload },
+  });
+  return { target: target as unknown as Window, reload };
+}
+
+function dispatchPreloadError(target: Window) {
+  const event = new Event("vite:preloadError", { cancelable: true });
+  target.dispatchEvent(event);
+  return event;
+}
+
+describe("installChunkReloadHandler", () => {
+  it("cancels the error and reloads on the first chunk failure", () => {
+    const { target, reload } = fakeWindow();
+    installChunkReloadHandler(target);
+
+    expect(dispatchPreloadError(target).defaultPrevented).toBe(true);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets a second failure right after a reload reach the error screen", () => {
+    const { target, reload } = fakeWindow();
+    installChunkReloadHandler(target);
+    dispatchPreloadError(target);
+
+    expect(dispatchPreloadError(target).defaultPrevented).toBe(false);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+});
 
 function Page() {
   return null;
