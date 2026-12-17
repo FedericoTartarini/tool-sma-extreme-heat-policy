@@ -1,4 +1,5 @@
-import { Box, Container, Stack } from "@mantine/core";
+import { Box, Center, Container, Loader, Stack } from "@mantine/core";
+import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { RouteScrollToTop } from "@/app/layout/RouteScrollToTop";
 import { SiteFooter } from "@/app/layout/SiteFooter";
@@ -15,7 +16,17 @@ export function SiteShell() {
       <SiteHeader />
       <Box component="main" flex={1}>
         <Container size="sm" pt={0} pb={CONTENT_PADDING} px={CONTENT_PADDING}>
-          <Outlet />
+          {/* Pages load lazily (see App.tsx), so the header and footer stay
+              on screen while a page's code downloads. */}
+          <Suspense
+            fallback={
+              <Center py="xl">
+                <Loader color="orange" />
+              </Center>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </Container>
       </Box>
       <SiteFooter />

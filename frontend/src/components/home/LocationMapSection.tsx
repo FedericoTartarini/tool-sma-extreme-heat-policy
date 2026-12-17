@@ -1,11 +1,19 @@
 import { Paper, Stack, Text } from "@mantine/core";
+import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { useHomeHeatRisk } from "@/hooks/useHomeHeatRisk";
 import { CONTENT_GAP, CONTENT_PADDING } from "@/config/uiLayout";
 import { MapSkeleton } from "@/components/home/HomeSectionSkeletons";
-import { LocationMap } from "@/components/home/LocationMap";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { useHomeStore } from "@/store/homeStore";
+
+// MapLibre is about 1 MB, so it loads in its own chunk only once a risk
+// result needs the map, and the skeleton stays on screen until it arrives.
+const LocationMap = lazy(() =>
+  import("@/components/home/LocationMap").then((m) => ({
+    default: m.LocationMap,
+  })),
+);
 
 /**
  * Renders the Home page location map once a risk result is available.
@@ -51,11 +59,13 @@ export function LocationMapSection() {
 
   return (
     <SectionCard title={t("home.sections.map.title")}>
-      <LocationMap
-        latitude={latitude}
-        longitude={longitude}
-        label={locationLabel}
-      />
+      <Suspense fallback={<MapSkeleton />}>
+        <LocationMap
+          latitude={latitude}
+          longitude={longitude}
+          label={locationLabel}
+        />
+      </Suspense>
     </SectionCard>
   );
 }
