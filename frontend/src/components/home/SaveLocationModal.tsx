@@ -15,13 +15,18 @@ import { useSavedLocationsStore } from "@/store/savedLocationsStore";
 interface SaveLocationModalProps {
   opened: boolean;
   onClose: () => void;
+  onSaved?: () => void;
 }
 
 /**
  * Save-location dialog (Issue #51 UI).
  * Asks for a short label, then calls the shared store — no API call here.
  */
-export function SaveLocationModal({ opened, onClose }: SaveLocationModalProps) {
+export function SaveLocationModal({
+  opened,
+  onClose,
+  onSaved,
+}: SaveLocationModalProps) {
   const { t } = useTranslation();
   // Must already include coordinates, otherwise the store rejects the save.
   const selectedLocation = useHomeStore((state) => state.selectedLocation);
@@ -64,6 +69,7 @@ export function SaveLocationModal({ opened, onClose }: SaveLocationModalProps) {
     }
 
     closeModalAndClearForm();
+    onSaved?.();
   };
 
   return (
@@ -76,6 +82,7 @@ export function SaveLocationModal({ opened, onClose }: SaveLocationModalProps) {
           : t("home.savedLocations.savedListTitle")
       }
       centered
+      closeButtonProps={{ "aria-label": t("common.close") }}
     >
       <Stack gap={CONTENT_GAP}>
         {selectedLocation ? (

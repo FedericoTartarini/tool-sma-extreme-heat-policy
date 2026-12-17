@@ -1,7 +1,7 @@
 import { Box } from "@mantine/core";
-import * as echarts from "echarts";
 import type { EChartsOption, EChartsType } from "echarts";
 import { useCallback, useEffect, useRef } from "react";
+import { echarts } from "@/lib/echartsSetup";
 
 interface EChartProps {
   option: EChartsOption;

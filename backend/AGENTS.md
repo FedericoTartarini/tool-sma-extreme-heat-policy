@@ -21,7 +21,7 @@ All three pass when ruff and pytest exit 0 and, with the server running, `curl h
 - Convert Open-Meteo `wind_speed_10m` to 1.1 m with `pythermalcomfort.environment.scale_wind_speed_log(..., round_output=True)` before the model call.
 - The location timezone is resolved from coordinates inside backend orchestration.
 - Inputs reach the model exactly as the pipeline produced them: the MRT pipeline and wind-height scaling are the only transforms, with no clamping, default fill or remapping.
-- Required forecast inputs are `tdb`, `rh`, `v_z1`, `sol_radiation_dir`, `tr`. Forecast rows missing any of them are skipped; if no complete row remains, return `422` with `detail.unknown_inputs` and `detail.available_inputs` from the earliest candidate row.
+- Required forecast inputs are `tdb`, `rh`, `v_z1`, `sol_radiation_dir`, `tr`. Forecast rows with any missing or infinite (`+inf` or `-inf`) required input are skipped; if no complete row remains, return JSON `422` with `detail.unknown_inputs` and `detail.available_inputs` from the earliest candidate row. Missing and infinite fields appear in `unknown_inputs` and are `null` in `available_inputs`; finite values are preserved. When a request skips hours because of infinite required inputs, log one risk-service warning summarising all affected hours. Other pipeline warnings remain independent; negative infinite radiation can also produce an MRT negative-delta warning. Include the location timezone in the message text and structured `timezone` attribute, and each UTC timestamp and its infinite fields in the message text and structured `skipped_hours` attribute (entries contain `time_utc` and `infinite_inputs`). Cache hits and missing-only rows do not produce this warning.
 - Return pythermalcomfort output in `response.heat_risk` with original field names.
 
 ## Layers
@@ -31,7 +31,7 @@ All three pass when ruff and pytest exit 0 and, with the server running, `curl h
 ## API contract
 
 - Route `POST /home/risk`. Request is `sport`, `latitude`, `longitude`, `profile`; `sport` is an official pythermalcomfort `Sports` enum name (e.g. `SOCCER`).
-- Response: `request` (context including `sport`, `profile`, `location.timezone`) and `forecast` (hourly points with `time_utc`, `time_local`, explicit inputs, raw pythermalcomfort keys under `heat_risk`).
+- Response: `request` (context including `sport`, `profile`, `location.timezone`), `forecast` (hourly points with `time_utc`, `time_local`, explicit inputs, raw pythermalcomfort keys under `heat_risk`) and `daily_weather` (one weather-details summary per provider-local calendar day: `date` plus nullable metrics, sent as `null` when missing). Daily weather failures never fail the risk response; `README.md` Risk Flow lists the fallback rules.
 - Keys are snake_case at both boundaries. Routes take and return Pydantic schemas.
 - Upstream weather data is untrusted: validate before model invocation. Upstream failures and timeouts return explicit, stable error shapes without secrets or internals.
 - Tests: unit tests for calculators and services, API-level tests for route contracts, all running without network.

@@ -13,5 +13,10 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.{ts,tsx}"],
+    // Node 25 and later define their own global `localStorage`, which is
+    // undefined unless Node is given a storage file. It hides jsdom's
+    // `window.localStorage`, so tests that read storage fail. Turning Node's
+    // version off lets jsdom provide it again.
+    execArgv: ["--no-experimental-webstorage"],
   },
 });

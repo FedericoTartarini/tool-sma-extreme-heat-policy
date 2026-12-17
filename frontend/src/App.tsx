@@ -12,13 +12,26 @@ import {
   Navigate,
   RouterProvider,
 } from "react-router-dom";
+import { PageLoadError } from "@/app/layout/PageLoadError";
 import { SiteShell } from "@/app/layout/SiteShell";
 import { appTheme } from "@/config/mantineTheme";
 import { i18n } from "@/i18n/i18n";
 import { resolveSupportedLanguage } from "@/i18n/language";
-import { AboutPage } from "@/pages/AboutPage";
-import { DetailedRecommendationsPage } from "@/pages/DetailedRecommendationsPage";
-import { HomePage } from "@/pages/HomePage";
+import { lazyNamed } from "@/lib/chunkReload";
+
+// Each page is its own chunk, downloaded the first time it is shown, so the
+// first visit does not load the dashboard's or the About page's code. The
+// Suspense boundary in SiteShell shows a loader while a chunk downloads.
+const HomePage = lazyNamed(() => import("@/pages/HomePage"), "HomePage");
+const AboutPage = lazyNamed(() => import("@/pages/AboutPage"), "AboutPage");
+const DashboardPage = lazyNamed(
+  () => import("@/pages/DashboardPage"),
+  "DashboardPage",
+);
+const DetailedRecommendationsPage = lazyNamed(
+  () => import("@/pages/DetailedRecommendationsPage"),
+  "DetailedRecommendationsPage",
+);
 
 const routerBasename =
   import.meta.env.BASE_URL === "/"
@@ -32,20 +45,30 @@ const router = createBrowserRouter(
       element: <SiteShell />,
       children: [
         {
-          index: true,
-          element: <HomePage />,
-        },
-        {
-          path: "about",
-          element: <AboutPage />,
-        },
-        {
-          path: "detailed-recommendations",
-          element: <DetailedRecommendationsPage />,
-        },
-        {
-          path: "*",
-          element: <Navigate to="/" replace />,
+          // Catches a page that fails to load or render, inside the shell.
+          errorElement: <PageLoadError />,
+          children: [
+            {
+              index: true,
+              element: <HomePage />,
+            },
+            {
+              path: "about",
+              element: <AboutPage />,
+            },
+            {
+              path: "dashboard",
+              element: <DashboardPage />,
+            },
+            {
+              path: "detailed-recommendations",
+              element: <DetailedRecommendationsPage />,
+            },
+            {
+              path: "*",
+              element: <Navigate to="/" replace />,
+            },
+          ],
         },
       ],
     },

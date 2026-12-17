@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import date
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -8,6 +10,7 @@ from sma_extreme_heat_backend.core.config import get_settings
 from sma_extreme_heat_backend.core.errors import ModelInputUnavailableError, WeatherProviderError
 from sma_extreme_heat_backend.main import create_app
 from sma_extreme_heat_backend.schemas.home import (
+    DailyWeatherSummary,
     ForecastHeatRisk,
     ForecastInputs,
     ForecastPoint,
@@ -77,6 +80,29 @@ class SuccessfulRiskService:
                         t_extreme=39.2,
                         recommendation="Increase hydration & modify clothing",
                     ),
+                ),
+            ],
+            daily_weather=[
+                DailyWeatherSummary(
+                    date=date(2026, 3, 9),
+                    sunrise_local="06:30",
+                    sunset_local="19:45",
+                    uv_index_max=8.2,
+                    precip_prob_max_pct=55.0,
+                    cumulative_rainfall_mm=3.2,
+                    max_temp_c=31.0,
+                    min_temp_c=18.0,
+                    max_temp_time_local="14:00",
+                    min_temp_time_local="08:00",
+                    humidity_at_max_pct=22.0,
+                    humidity_at_min_pct=49.0,
+                    uv_index_max_time_local="13:00",
+                    cloud_cover_at_max_pct=45.0,
+                    cloud_cover_at_min_pct=90.0,
+                    wind_at_max_ms=3.4,
+                    wind_at_min_ms=0.7,
+                    wind_category_at_max="moderate",
+                    wind_category_at_min="light",
                 ),
             ],
         )
@@ -179,6 +205,29 @@ def test_post_home_risk_success_returns_forecast_centric_contract(
                 },
             },
         ],
+        "daily_weather": [
+            {
+                "date": "2026-03-09",
+                "sunrise_local": "06:30",
+                "sunset_local": "19:45",
+                "uv_index_max": 8.2,
+                "precip_prob_max_pct": 55.0,
+                "cumulative_rainfall_mm": 3.2,
+                "max_temp_c": 31.0,
+                "min_temp_c": 18.0,
+                "max_temp_time_local": "14:00",
+                "min_temp_time_local": "08:00",
+                "humidity_at_max_pct": 22.0,
+                "humidity_at_min_pct": 49.0,
+                "uv_index_max_time_local": "13:00",
+                "cloud_cover_at_max_pct": 45.0,
+                "cloud_cover_at_min_pct": 90.0,
+                "wind_at_max_ms": 3.4,
+                "wind_at_min_ms": 0.7,
+                "wind_category_at_max": "moderate",
+                "wind_category_at_min": "light",
+            },
+        ],
     }
 
 
@@ -197,13 +246,13 @@ def test_forecast_heat_risk_accepts_finite_model_scores(score: float) -> None:
     assert heat_risk.risk_level_interpolated == score
 
 
-def test_options_home_risk_allows_netlify_preview_origin_via_regex(monkeypatch) -> None:
-    """CORS regex settings should allow Netlify preview deploy origins."""
+def test_options_home_risk_allows_firebase_preview_origin_via_regex(monkeypatch) -> None:
+    """CORS regex settings should allow Firebase Hosting preview channel origins."""
 
     monkeypatch.setenv("CORS_ORIGINS", '["https://sports-heat-tool.sydney.edu.au"]')
     monkeypatch.setenv(
         "CORS_ORIGIN_REGEX",
-        r"^https://([a-z0-9-]+--)?sports-heat-tool\.netlify\.app$",
+        r"^https://sma-extreme-heat-policy--[a-z0-9-]+-[a-z0-9]{8}\.web\.app$",
     )
     get_settings.cache_clear()
 
@@ -214,7 +263,7 @@ def test_options_home_risk_allows_netlify_preview_origin_via_regex(monkeypatch) 
             response = client.options(
                 "/home/risk",
                 headers={
-                    "Origin": "https://deploy-preview-30--sports-heat-tool.netlify.app",
+                    "Origin": "https://sma-extreme-heat-policy--pr133-f0xuo2sw.web.app",
                     "Access-Control-Request-Method": "POST",
                     "Access-Control-Request-Headers": "content-type",
                 },
@@ -225,8 +274,45 @@ def test_options_home_risk_allows_netlify_preview_origin_via_regex(monkeypatch) 
     assert response.status_code == 200
     assert (
         response.headers["access-control-allow-origin"]
-        == "https://deploy-preview-30--sports-heat-tool.netlify.app"
+        == "https://sma-extreme-heat-policy--pr133-f0xuo2sw.web.app"
     )
+
+
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "https://evil--pr133-f0xuo2sw.web.app",
+        "https://sma-extreme-heat-policy--pr133-f0xuo2sw.web.app.evil.com",
+        "http://sma-extreme-heat-policy--pr133-f0xuo2sw.web.app",
+    ],
+)
+def test_options_home_risk_rejects_lookalike_origin_via_regex(monkeypatch, origin: str) -> None:
+    """CORS regex settings should reject origins outside the Firebase preview pattern."""
+
+    monkeypatch.setenv("CORS_ORIGINS", '["https://sports-heat-tool.sydney.edu.au"]')
+    monkeypatch.setenv(
+        "CORS_ORIGIN_REGEX",
+        r"^https://sma-extreme-heat-policy--[a-z0-9-]+-[a-z0-9]{8}\.web\.app$",
+    )
+    get_settings.cache_clear()
+
+    app = create_app()
+
+    try:
+        with TestClient(app) as client:
+            response = client.options(
+                "/home/risk",
+                headers={
+                    "Origin": origin,
+                    "Access-Control-Request-Method": "POST",
+                    "Access-Control-Request-Headers": "content-type",
+                },
+            )
+    finally:
+        get_settings.cache_clear()
+
+    assert response.status_code == 400
+    assert "access-control-allow-origin" not in response.headers
 
 
 def test_post_home_risk_missing_latitude_returns_422() -> None:
@@ -364,4 +450,17 @@ def test_post_home_risk_missing_wind_returns_422_unknown_inputs() -> None:
         )
 
     assert response.status_code == 422
-    assert response.json()["detail"]["unknown_inputs"] == ["v_z1"]
+    assert response.headers["content-type"] == "application/json"
+    assert response.json() == {
+        "detail": {
+            "message": "Required model inputs are missing or uncertain",
+            "unknown_inputs": ["v_z1"],
+            "available_inputs": {
+                "tdb": 30.0,
+                "tr": 35.0,
+                "rh": 60.0,
+                "v_z1": None,
+                "sol_radiation_dir": 525.0,
+            },
+        },
+    }
